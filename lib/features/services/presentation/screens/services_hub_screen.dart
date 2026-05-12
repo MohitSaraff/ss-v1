@@ -57,18 +57,21 @@ class _ServicesHubScreenState extends State<ServicesHubScreen> {
       ),
       body: SingleChildScrollView(
         padding: EdgeInsets.all(16.0.w),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _buildOffersBanner(context, l10n),
-            SizedBox(height: 32.h),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 1000),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _buildOffersBanner(context, l10n),
+                SizedBox(height: 32.h),
             GridView.count(
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),
-                  crossAxisCount: 2,
+                  crossAxisCount: context.screenWidth > 800 ? 4 : (context.screenWidth > 500 ? 3 : 2),
                   mainAxisSpacing: 16,
                   crossAxisSpacing: 16,
-                  childAspectRatio: context.screenWidth < 380 ? 1.0 : 1.15,
+                  childAspectRatio: context.screenWidth < 380 ? 1.0 : (context.screenWidth > 800 ? 1.2 : 1.15),
                   children: [
                     _buildServiceGridItem(
                       context,
@@ -170,8 +173,9 @@ class _ServicesHubScreenState extends State<ServicesHubScreen> {
               context,
               l10n,
             ),
-            SizedBox(height: 32.h),
-          ],
+              ],
+            ),
+          ),
         ),
       ),
     );

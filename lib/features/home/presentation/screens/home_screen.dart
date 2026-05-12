@@ -170,11 +170,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         ],
       ),
       body: SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 1000),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
 
-            // Search Bar
+                // Search Bar
             Padding(
               padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
               child: DescribedFeatureOverlay(
@@ -455,8 +458,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 ),
               ),
             ),
-            SizedBox(height: 100.h), // padding for FAB
-          ],
+              ],
+            ),
+          ),
         ),
       ),
       floatingActionButton: DescribedFeatureOverlay(
@@ -502,25 +506,23 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     BuildContext context,
     List<_CategoryData> items,
   ) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final itemWidth =
-            (constraints.maxWidth - (items.length - 1) * 12) / items.length;
-        return Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: items
-              .map(
-                (item) => _buildCategoryItem(
-                  context,
-                  item.title,
-                  item.icon,
-                  item.onTap,
-                  itemWidth,
-                ),
-              )
-              .toList(),
-        );
-      },
+    return Center(
+      child: Wrap(
+        spacing: 32.w,
+        runSpacing: 24.h,
+        alignment: WrapAlignment.center,
+        children: items
+            .map(
+              (item) => _buildCategoryItem(
+                context,
+                item.title,
+                item.icon,
+                item.onTap,
+                70.0, // Fixed width that scales well with Responsive.w
+              ),
+            )
+            .toList(),
+      ),
     );
   }
 

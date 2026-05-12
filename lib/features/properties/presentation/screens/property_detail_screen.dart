@@ -63,7 +63,10 @@ class PropertyDetailScreen extends ConsumerWidget {
 
         return Scaffold(
           backgroundColor: context.scaffoldColor,
-          body: CustomScrollView(
+          body: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 1000),
+              child: CustomScrollView(
             slivers: [
               SliverAppBar(
                 expandedHeight: 350.0.h,
@@ -666,6 +669,8 @@ class PropertyDetailScreen extends ConsumerWidget {
                 ),
               ),
             ],
+              ),
+            ),
           ),
           bottomNavigationBar: Container(
             decoration: BoxDecoration(
@@ -678,9 +683,16 @@ class PropertyDetailScreen extends ConsumerWidget {
                 ),
               ],
             ),
-            padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 20.h),
+            padding: EdgeInsets.symmetric(vertical: 20.h),
             child: SafeArea(
-              child: currentUser?.uid == property.ownerId
+              child: Align(
+                alignment: Alignment.topCenter,
+                heightFactor: 1.0,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 1000),
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 24.w),
+                    child: currentUser?.uid == property.ownerId
                 ? Row(
                     children: [
                       Icon(LucideIcons.shieldCheck, color: AppTheme.primaryBlue, size: 20.sp),
@@ -789,6 +801,9 @@ class PropertyDetailScreen extends ConsumerWidget {
                       ),
                     ],
                   ),
+                  ),
+                ),
+              ),
             ),
           ),
         );
