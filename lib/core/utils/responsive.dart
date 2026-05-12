@@ -17,19 +17,26 @@ class Responsive {
     isTablet = screenWidth >= 600 && screenWidth < 1200;
   }
 
+  static double _getScaleFactor() {
+    double widthToUse = screenWidth > 600 ? 450 : screenWidth;
+    return widthToUse / 375.0;
+  }
+
   /// Scaling for Width
   static double w(double width) {
-    return (width / 375.0) * screenWidth; // 375 is standard mobile width
+    return width * _getScaleFactor();
   }
 
   /// Scaling for Height
   static double h(double height) {
-    return (height / 812.0) * screenHeight; // 812 is standard mobile height
+    // Height scaling is tricky on web. We cap it to avoid extreme stretching.
+    double heightToUse = screenHeight > 1000 ? 1000 : screenHeight;
+    return (height / 812.0) * heightToUse;
   }
 
   /// Scaling for Text (SP)
   static double sp(double fontSize) {
-    return (fontSize / 375.0) * screenWidth;
+    return fontSize * _getScaleFactor();
   }
 }
 
