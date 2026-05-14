@@ -10,8 +10,10 @@ import 'package:sampatti_bazar/core/widgets/skeleton_loaders.dart';
 import 'package:sampatti_bazar/core/providers/onboarding_provider.dart';
 import 'package:sampatti_bazar/features/auth/data/user_repository.dart';
 import 'package:sampatti_bazar/features/properties/data/property_repository.dart';
+import 'package:sampatti_bazar/features/properties/domain/property_model.dart';
 import 'package:sampatti_bazar/core/services/location_provider.dart';
 import 'package:sampatti_bazar/core/services/logger_service.dart';
+import 'package:sampatti_bazar/core/utils/currency_utils.dart';
 import 'package:feature_discovery/feature_discovery.dart';
 import 'package:flutter/scheduler.dart';
 
@@ -389,13 +391,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                             padding: EdgeInsets.only(right: 16.w),
                             child: _buildFeaturedCard(
                               context,
-                              prop.title,
-                              '₹${prop.price.toInt()}',
-                              prop.city,
-                              prop.imageUrls.isNotEmpty
-                                  ? prop.imageUrls.first
-                                  : 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=600&q=80',
-                              prop.id,
+                              prop,
                               l10n,
                             ),
                           );
@@ -427,13 +423,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                             padding: EdgeInsets.only(bottom: 12.h),
                             child: _buildNewlyAddedItem(
                               context: context,
-                              title: prop.title,
-                              price: '₹${prop.price.toInt()}',
-                              type: prop.type,
-                              image: prop.imageUrls.isNotEmpty
-                                  ? prop.imageUrls.first
-                                  : 'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=300&q=80',
-                              propertyId: prop.id,
+                              property: prop,
                             ),
                           );
                         }).toList(),
@@ -603,13 +593,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   Widget _buildFeaturedCard(
     BuildContext context,
-    String title,
-    String price,
-    String location,
-    String imageUrl,
-    String propertyId,
+    PropertyModel property,
     AppLocalizations l10n,
   ) {
+    final String title = property.title;
+    final String location = property.city;
+    final String imageUrl = property.imageUrls.isNotEmpty
+        ? property.imageUrls.first
+        : 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=600&q=80';
+    final String propertyId = property.id;
     return GestureDetector(
       onTap: () => context.push('/properties/detail/$propertyId'),
       child: Container(
@@ -669,6 +661,26 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 ),
               ),
             ),
+            if (property.activeDiscountedPrice != null && property.activeDiscountedPrice! > 0)
+              Positioned(
+                top: 16.h,
+                right: 16.w,
+                child: Container(
+                  padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
+                  decoration: BoxDecoration(
+                    color: Colors.red,
+                    borderRadius: BorderRadius.circular(20.sp),
+                  ),
+                  child: Text(
+                    'SALE',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 10.sp,
+                      fontWeight: FontWeight.w900,
+                    ),
+                  ),
+                ),
+              ),
             // Info Section
             Positioned(
               bottom: 16.h,
@@ -716,22 +728,43 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     crossAxisAlignment: CrossAxisAlignment.baseline,
                     textBaseline: TextBaseline.alphabetic,
                     children: [
-                      Text(
-                        price,
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 20.sp,
-                          fontWeight: FontWeight.w900,
+                      if (property.activeDiscountedPrice != null && property.activeDiscountedPrice! > 0) ...[
+                        Text(
+                          CurrencyUtils.formatPrice(property.activeDiscountedPrice!),
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 20.sp,
+                            fontWeight: FontWeight.w900,
+                          ),
                         ),
-                      ),
+                        SizedBox(width: 4.w),
+                        Text(
+                          CurrencyUtils.formatPrice(property.price),
+                          style: TextStyle(
+                            color: Colors.white.withValues(alpha: 0.7),
+                            fontSize: 12.sp,
+                            decoration: TextDecoration.lineThrough,
+                          ),
+                        ),
+                      ] else ...[
+                        Text(
+                          CurrencyUtils.formatPrice(property.price),
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 20.sp,
+                            fontWeight: FontWeight.w900,
+                          ),
+                        ),
+                      ],
                       SizedBox(width: 4.w),
-                      Text(
-                        l10n.perMonth,
-                        style: TextStyle(
-                          color: Colors.white.withValues(alpha: 0.7),
-                          fontSize: 12.sp,
+                      if (property.type.toLowerCase() == 'rent')
+                        Text(
+                          l10n.perMonth,
+                          style: TextStyle(
+                            color: Colors.white.withValues(alpha: 0.7),
+                            fontSize: 12.sp,
+                          ),
                         ),
-                      ),
                     ],
                   ),
                 ],
@@ -745,12 +778,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   Widget _buildNewlyAddedItem({
     required BuildContext context,
-    required String title,
-    required String price,
-    required String type,
-    required String image,
-    required String propertyId,
+    required PropertyModel property,
   }) {
+    final String title = property.title;
+    final String type = property.type;
+    final String image = property.imageUrls.isNotEmpty
+        ? property.imageUrls.first
+        : 'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=300&q=80';
+    final String propertyId = property.id;
     return GestureDetector(
       onTap: () => context.push('/properties/detail/$propertyId'),
       child: Container(
@@ -770,16 +805,30 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         child: Row(
           children: [
             // Image with smoother corners
-            Container(
-              width: 90.w, // Slightly larger
-              height: 90.w,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(16.sp),
-                image: DecorationImage(
-                  image: CachedNetworkImageProvider(image),
-                  fit: BoxFit.cover,
+            Stack(
+              children: [
+                Container(
+                  width: 90.w, // Slightly larger
+                  height: 90.w,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(16.sp),
+                    image: DecorationImage(
+                      image: CachedNetworkImageProvider(image),
+                      fit: BoxFit.cover,
+                    ),
+                  ),
                 ),
-              ),
+                if (property.activeDiscountedPrice != null && property.activeDiscountedPrice! > 0)
+                  Positioned(
+                    top: 6.w,
+                    left: 6.w,
+                    child: Container(
+                      padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 2.h),
+                      decoration: BoxDecoration(color: Colors.red, borderRadius: BorderRadius.circular(4.w)),
+                      child: Text('SALE', style: TextStyle(color: Colors.white, fontSize: 8.sp, fontWeight: FontWeight.w900)),
+                    ),
+                  ),
+              ],
             ),
             SizedBox(width: 16.w),
             // Details
@@ -827,14 +876,41 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     ],
                   ),
                   SizedBox(height: 8.h),
-                  Text(
-                    price,
-                    style: TextStyle(
-                      fontWeight: FontWeight.w900,
-                      fontSize: 18.sp,
-                      color: context.primaryTextColor,
-                      letterSpacing: -0.5,
-                    ),
+                  Wrap(
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: 8.w,
+                    children: [
+                      if (property.activeDiscountedPrice != null && property.activeDiscountedPrice! > 0) ...[
+                        Text(
+                          CurrencyUtils.formatPrice(property.activeDiscountedPrice!),
+                          style: TextStyle(
+                            fontWeight: FontWeight.w900,
+                            fontSize: 18.sp,
+                            color: context.primaryTextColor,
+                            letterSpacing: -0.5,
+                          ),
+                        ),
+                        Text(
+                          CurrencyUtils.formatPrice(property.price),
+                          style: TextStyle(
+                            color: Colors.grey,
+                            fontSize: 12.sp,
+                            fontWeight: FontWeight.w500,
+                            decoration: TextDecoration.lineThrough,
+                          ),
+                        ),
+                      ] else ...[
+                        Text(
+                          CurrencyUtils.formatPrice(property.price),
+                          style: TextStyle(
+                            fontWeight: FontWeight.w900,
+                            fontSize: 18.sp,
+                            color: context.primaryTextColor,
+                            letterSpacing: -0.5,
+                          ),
+                        ),
+                      ],
+                    ],
                   ),
                   SizedBox(height: 6.h),
                   Row(

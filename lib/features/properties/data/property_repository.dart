@@ -29,6 +29,10 @@ final propertiesByOwnerProvider = StreamProvider.family<List<PropertyModel>, Str
   return ref.watch(propertyRepositoryProvider).streamPropertiesByOwner(ownerId);
 });
 
+final discountedPropertiesProvider = StreamProvider<List<PropertyModel>>((ref) {
+  return ref.watch(propertyRepositoryProvider).streamDiscountedProperties();
+});
+
 class PropertyRepository {
   final FirebaseFirestore _firestore;
   final FirebaseStorage _storage;
@@ -118,6 +122,28 @@ class PropertyRepository {
     }
   }
 
+  Future<void> updatePropertyDiscount(String propertyId, double? discountedPrice, {DateTime? offerExpiry}) async {
+    try {
+      await _firestore.collection('properties').doc(propertyId).update({
+        'discountedPrice': discountedPrice,
+        'offerExpiry': offerExpiry?.toIso8601String(),
+      });
+    } catch (e) {
+      throw Exception('Failed to update property discount: $e');
+    }
+  }
+
+  Future<void> markAsSold(String propertyId) async {
+    LoggerService.i('Property: Deleting property $propertyId');
+    try {
+      await _firestore.collection('properties').doc(propertyId).delete();
+      LoggerService.i('Property: Successfully deleted property $propertyId');
+    } catch (e, st) {
+      LoggerService.e('Property: Failed to delete property $propertyId', error: e, stack: st);
+      rethrow;
+    }
+  }
+
   Future<void> deleteProperty(String propertyId) async {
     LoggerService.i('Property: Deleting property $propertyId');
     try {
@@ -185,6 +211,18 @@ class PropertyRepository {
       // Sort in memory by createdAt descending
       properties.sort((a, b) => b.createdAt.compareTo(a.createdAt));
       return properties;
+    });
+  }
+
+  Stream<List<PropertyModel>> streamDiscountedProperties() {
+    LoggerService.i('Property: Streaming discounted properties');
+    return _firestore
+        .collection('properties')
+        .where('discountedPrice', isGreaterThan: 0)
+        .snapshots()
+        .map((snapshot) {
+      final properties = snapshot.docs.map((doc) => PropertyModel.fromMap(doc.data(), doc.id)).toList();
+      return properties.where((p) => p.isOfferActive).toList();
     });
   }
 

@@ -20,6 +20,8 @@ class MarketplaceProduct {
   final String subcategory;
   final String name;
   final double price;
+  final double? discountedPrice;
+  final DateTime? offerExpiry;
   final String unit;
   final String image;
   final String? brand;
@@ -30,10 +32,24 @@ class MarketplaceProduct {
     required this.subcategory,
     required this.name,
     required this.price,
+    this.discountedPrice,
+    this.offerExpiry,
     required this.unit,
     required this.image,
     this.brand,
   });
+
+  bool get isOfferActive {
+    if (offerExpiry == null) return true;
+    return offerExpiry!.isAfter(DateTime.now());
+  }
+
+  double? get activeDiscountedPrice {
+    if (discountedPrice != null && isOfferActive) {
+      return discountedPrice;
+    }
+    return null;
+  }
 }
 
 class MarketplaceData {
@@ -70,7 +86,7 @@ class MarketplaceData {
     ),
   ];
 
-  static const List<MarketplaceProduct> products = [
+  static final List<MarketplaceProduct> products = [
     // Bricks
     MarketplaceProduct(
       id: 'b1',

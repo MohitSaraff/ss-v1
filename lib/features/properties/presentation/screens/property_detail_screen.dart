@@ -215,6 +215,13 @@ class PropertyDetailScreen extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       // Title & Location Section
+                      if (property.activeDiscountedPrice != null && property.activeDiscountedPrice! > 0)
+                        Container(
+                          margin: EdgeInsets.only(bottom: 8.h),
+                          padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
+                          decoration: BoxDecoration(color: Colors.red, borderRadius: BorderRadius.circular(20.sp)),
+                          child: Text('SALE', style: TextStyle(color: Colors.white, fontSize: 10.sp, fontWeight: FontWeight.w900)),
+                        ),
                       Text(
                         property.title,
                         style: TextStyle(
@@ -273,14 +280,38 @@ class PropertyDetailScreen extends ConsumerWidget {
                                     ),
                                   ),
                                   SizedBox(height: 6.h),
-                                  Text(
-                                    CurrencyUtils.formatPrice(property.price),
-                                    style: TextStyle(
-                                      color: AppTheme.primaryBlue,
-                                      fontSize: 28.sp,
-                                      fontWeight: FontWeight.w900,
+                                  if (property.activeDiscountedPrice != null && property.activeDiscountedPrice! > 0)
+                                    Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          CurrencyUtils.formatPrice(property.activeDiscountedPrice!),
+                                          style: TextStyle(
+                                            color: AppTheme.primaryBlue,
+                                            fontSize: 28.sp,
+                                            fontWeight: FontWeight.w900,
+                                          ),
+                                        ),
+                                        Text(
+                                          CurrencyUtils.formatPrice(property.price),
+                                          style: TextStyle(
+                                            color: Colors.grey,
+                                            fontSize: 14.sp,
+                                            fontWeight: FontWeight.bold,
+                                            decoration: TextDecoration.lineThrough,
+                                          ),
+                                        ),
+                                      ],
+                                    )
+                                  else
+                                    Text(
+                                      CurrencyUtils.formatPrice(property.price),
+                                      style: TextStyle(
+                                        color: AppTheme.primaryBlue,
+                                        fontSize: 28.sp,
+                                        fontWeight: FontWeight.w900,
+                                      ),
                                     ),
-                                  ),
                                 ],
                               ),
                             ),

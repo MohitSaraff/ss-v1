@@ -86,7 +86,7 @@ class _MarketplaceScreenState extends State<MarketplaceScreen> {
       SnackBar(
         content: Text(l10n.addedToCart(product.name)),
         backgroundColor: AppTheme.primaryBlue,
-        duration: const Duration(seconds: 2),
+        duration: const Duration(seconds: 1),
         action: SnackBarAction(
           label: l10n.viewCartLabel,
           textColor: Colors.white,
@@ -561,15 +561,16 @@ class _MarketplaceScreenState extends State<MarketplaceScreen> {
                     },
                   ),
                 ),
-                Positioned(
-                  top: 8.w,
-                  left: 8.w,
-                  child: Container(
-                    padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 2.h),
-                    decoration: BoxDecoration(color: Colors.red, borderRadius: BorderRadius.circular(4.w)),
-                    child: Text('SALE', style: TextStyle(color: Colors.white, fontSize: 8.sp, fontWeight: FontWeight.w900)),
+                if (product.activeDiscountedPrice != null)
+                  Positioned(
+                    top: 8.w,
+                    left: 8.w,
+                    child: Container(
+                      padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 2.h),
+                      decoration: BoxDecoration(color: Colors.red, borderRadius: BorderRadius.circular(4.w)),
+                      child: Text('SALE', style: TextStyle(color: Colors.white, fontSize: 8.sp, fontWeight: FontWeight.w900)),
+                    ),
                   ),
-                ),
                 Positioned(
                   top: 8.w,
                   right: 8.w,
@@ -626,28 +627,31 @@ class _MarketplaceScreenState extends State<MarketplaceScreen> {
                   textBaseline: TextBaseline.alphabetic,
                   children: [
                     Text(
-                      _formatCurrency(product.price),
+                      _formatCurrency(product.activeDiscountedPrice ?? product.price),
                       style: TextStyle(
                         fontWeight: FontWeight.w900,
                         fontSize: 16.sp,
                         color: context.primaryTextColor,
                       ),
                     ),
-                    SizedBox(width: 4.w),
-                    Text(
-                      _formatCurrency(product.price * 1.25),
-                      style: TextStyle(
-                        fontSize: 10.sp,
-                        color: Colors.grey,
-                        decoration: TextDecoration.lineThrough,
+                    if (product.activeDiscountedPrice != null) ...[
+                      SizedBox(width: 4.w),
+                      Text(
+                        _formatCurrency(product.price),
+                        style: TextStyle(
+                          fontSize: 10.sp,
+                          color: Colors.grey,
+                          decoration: TextDecoration.lineThrough,
+                        ),
                       ),
-                    ),
+                    ],
                   ],
                 ),
-                Text(
-                  '25% OFF',
-                  style: TextStyle(color: Colors.green, fontSize: 10.sp, fontWeight: FontWeight.w900),
-                ),
+                if (product.activeDiscountedPrice != null)
+                  Text(
+                    '${((product.price - product.activeDiscountedPrice!) / product.price * 100).toInt()}% OFF',
+                    style: TextStyle(color: Colors.green, fontSize: 10.sp, fontWeight: FontWeight.w900),
+                  ),
                 SizedBox(height: 12.h),
                 SizedBox(
                   width: double.infinity,

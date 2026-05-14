@@ -6,6 +6,8 @@ class PropertyModel {
   final String type; // e.g., 'Rent', 'Sale', 'PG'
   final String propertyType; // e.g., 'Apartment', 'Villa', 'Commercial'
   final double price;
+  final double? discountedPrice; // Added for offers
+  final DateTime? offerExpiry; // Added for offer timers
   final String location; // Detailed address
   final String city;
   final int bedrooms;
@@ -34,6 +36,8 @@ class PropertyModel {
     required this.type,
     required this.propertyType,
     required this.price,
+    this.discountedPrice,
+    this.offerExpiry,
     required this.location,
     required this.city,
     required this.bedrooms,
@@ -55,6 +59,18 @@ class PropertyModel {
     this.vaultDocuments,
   });
 
+  bool get isOfferActive {
+    if (offerExpiry == null) return true;
+    return offerExpiry!.isAfter(DateTime.now());
+  }
+
+  double? get activeDiscountedPrice {
+    if (discountedPrice != null && isOfferActive) {
+      return discountedPrice;
+    }
+    return null;
+  }
+
   Map<String, dynamic> toMap() {
     return {
       'id': id,
@@ -64,6 +80,8 @@ class PropertyModel {
       'type': type,
       'propertyType': propertyType,
       'price': price,
+      'discountedPrice': discountedPrice,
+      'offerExpiry': offerExpiry?.toIso8601String(),
       'location': location,
       'city': city,
       'bedrooms': bedrooms,
@@ -95,6 +113,8 @@ class PropertyModel {
       type: map['type'] ?? '',
       propertyType: map['propertyType'] ?? '',
       price: (map['price'] ?? 0).toDouble(),
+      discountedPrice: (map['discountedPrice'] as num?)?.toDouble(),
+      offerExpiry: map['offerExpiry'] != null ? DateTime.tryParse(map['offerExpiry']) : null,
       location: map['location'] ?? '',
       city: map['city'] ?? '',
       bedrooms: map['bedrooms']?.toInt() ?? 0,

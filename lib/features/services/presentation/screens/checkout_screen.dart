@@ -15,9 +15,9 @@ class CheckoutScreen extends StatefulWidget {
 }
 
 class _CheckoutScreenState extends State<CheckoutScreen> {
-  final _addressController = TextEditingController(text: 'Flat 402, Skyline Heights, Bangalore');
-  final _nameController = TextEditingController(text: 'Shivansh Jasathi');
-  final _phoneController = TextEditingController(text: '+91 98765 43210');
+  final _addressController = TextEditingController();
+  final _nameController = TextEditingController();
+  final _phoneController = TextEditingController();
   bool _isLocating = false;
   double? _latitude;
   double? _longitude;
@@ -302,13 +302,15 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                     child: Icon(Icons.payment, color: Colors.white, size: 20.sp),
                   ),
                   SizedBox(width: 16.w),
-                  Text(
-                    l10n.payOnDelivery,
-                    style: TextStyle(
-                      fontWeight: FontWeight.w900,
-                      fontSize: 14.sp,
-                      color: AppTheme.primaryBlue,
-                      fontFamily: 'Poppins',
+                  Expanded(
+                    child: Text(
+                      l10n.payOnDelivery,
+                      style: TextStyle(
+                        fontWeight: FontWeight.w900,
+                        fontSize: 14.sp,
+                        color: AppTheme.primaryBlue,
+                        fontFamily: 'Poppins',
+                      ),
                     ),
                   ),
                   const Spacer(),

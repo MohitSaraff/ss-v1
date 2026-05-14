@@ -754,6 +754,26 @@ class _PropertyFeedScreenState extends ConsumerState<PropertyFeedScreen> {
                     ),
                   ),
                 ),
+                if (property.activeDiscountedPrice != null && property.activeDiscountedPrice! > 0)
+                  Positioned(
+                    top: 16.h,
+                    right: 16.w,
+                    child: Container(
+                      padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
+                      decoration: BoxDecoration(
+                        color: Colors.red,
+                        borderRadius: BorderRadius.circular(20.sp),
+                      ),
+                      child: Text(
+                        'SALE',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 10.sp,
+                          fontWeight: FontWeight.w900,
+                        ),
+                      ),
+                    ),
+                  ),
                 // Top Tags
                 Positioned(
                   top: 16.h,
@@ -951,24 +971,36 @@ class _PropertyFeedScreenState extends ConsumerState<PropertyFeedScreen> {
                               crossAxisAlignment: WrapCrossAlignment.center,
                               spacing: 8.w,
                               children: [
-                                Text(
-                                  CurrencyUtils.formatPrice(property.price),
-                                  style: TextStyle(
-                                    color: AppTheme.primaryBlue,
-                                    fontSize: 20.sp,
-                                    fontWeight: FontWeight.w900,
-                                    letterSpacing: -0.5,
+                                if (property.activeDiscountedPrice != null && property.activeDiscountedPrice! > 0) ...[
+                                  Text(
+                                    CurrencyUtils.formatPrice(property.activeDiscountedPrice!),
+                                    style: TextStyle(
+                                      color: AppTheme.primaryBlue,
+                                      fontSize: 20.sp,
+                                      fontWeight: FontWeight.w900,
+                                      letterSpacing: -0.5,
+                                    ),
                                   ),
-                                ),
-                                Text(
-                                  CurrencyUtils.formatPrice(property.price * 1.12),
-                                  style: TextStyle(
-                                    color: Colors.grey,
-                                    fontSize: 11.sp,
-                                    fontWeight: FontWeight.w500,
-                                    decoration: TextDecoration.lineThrough,
+                                  Text(
+                                    CurrencyUtils.formatPrice(property.price),
+                                    style: TextStyle(
+                                      color: Colors.grey,
+                                      fontSize: 11.sp,
+                                      fontWeight: FontWeight.w500,
+                                      decoration: TextDecoration.lineThrough,
+                                    ),
                                   ),
-                                ),
+                                ] else ...[
+                                  Text(
+                                    CurrencyUtils.formatPrice(property.price),
+                                    style: TextStyle(
+                                      color: AppTheme.primaryBlue,
+                                      fontSize: 20.sp,
+                                      fontWeight: FontWeight.w900,
+                                      letterSpacing: -0.5,
+                                    ),
+                                  ),
+                                ],
                               ],
                             ),
                           ],

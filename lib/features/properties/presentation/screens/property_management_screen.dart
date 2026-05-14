@@ -25,7 +25,7 @@ class _PropertyManagementScreenState extends ConsumerState<PropertyManagementScr
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 2, vsync: this);
+    _tabController = TabController(length: 3, vsync: this);
   }
 
   Future<void> _pickAndUpload(String category) async {
@@ -97,6 +97,7 @@ class _PropertyManagementScreenState extends ConsumerState<PropertyManagementScr
           tabs: const [
             Tab(text: 'Digital Vault', icon: Icon(LucideIcons.shieldCheck)),
             Tab(text: 'Maintenance', icon: Icon(LucideIcons.calendarDays)),
+            Tab(text: 'Offers', icon: Icon(LucideIcons.tags)),
           ],
         ),
       ),
@@ -108,6 +109,7 @@ class _PropertyManagementScreenState extends ConsumerState<PropertyManagementScr
             children: [
               _buildDigitalVault(context, property),
               _buildMaintenanceScheduler(context),
+              _buildOffersSection(context, property),
             ],
           );
         },
@@ -330,6 +332,120 @@ class _PropertyManagementScreenState extends ConsumerState<PropertyManagementScr
           ),
         ],
       ),
+    );
+  }
+
+  Widget _buildOffersSection(BuildContext context, PropertyModel property) {
+    final discountController = TextEditingController(text: property.discountedPrice?.toString() ?? '');
+    DateTime? selectedExpiry = property.offerExpiry;
+
+    return StatefulBuilder(
+      builder: (context, setState) {
+        return ListView(
+          padding: EdgeInsets.all(20.w),
+      children: [
+        _buildInfoCard(
+          'Special Offers & Discounts',
+          'Add a discounted price to feature your property on the Offers screen and attract more buyers.',
+          LucideIcons.tags,
+          AppTheme.primaryBlue,
+        ),
+        SizedBox(height: 32.h),
+        Text('CURRENT PRICE', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 12.sp, letterSpacing: 1.2, color: Colors.grey)),
+        SizedBox(height: 8.h),
+        Text('₹${property.price}', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 24.sp, color: context.primaryTextColor)),
+        
+        SizedBox(height: 24.h),
+        Text('DISCOUNTED PRICE', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 12.sp, letterSpacing: 1.2, color: Colors.grey)),
+        SizedBox(height: 8.h),
+        TextField(
+          controller: discountController,
+          keyboardType: TextInputType.number,
+          decoration: InputDecoration(
+            hintText: 'Enter new discounted price',
+            prefixText: '₹ ',
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(12.w)),
+          ),
+        ),
+        SizedBox(height: 24.h),
+        Text('OFFER EXPIRY (OPTIONAL)', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 12.sp, letterSpacing: 1.2, color: Colors.grey)),
+        SizedBox(height: 8.h),
+        GestureDetector(
+          onTap: () async {
+            final date = await showDatePicker(
+              context: context,
+              initialDate: selectedExpiry ?? DateTime.now().add(const Duration(days: 7)),
+              firstDate: DateTime.now(),
+              lastDate: DateTime.now().add(const Duration(days: 365)),
+            );
+            if (date != null) {
+              setState(() => selectedExpiry = date);
+            }
+          },
+          child: Container(
+            padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
+            decoration: BoxDecoration(
+              border: Border.all(color: Colors.grey),
+              borderRadius: BorderRadius.circular(12.w),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  selectedExpiry != null 
+                    ? '${selectedExpiry!.day}/${selectedExpiry!.month}/${selectedExpiry!.year}' 
+                    : 'Select Expiry Date',
+                  style: TextStyle(fontSize: 14.sp, color: selectedExpiry != null ? context.primaryTextColor : Colors.grey),
+                ),
+                Icon(LucideIcons.calendarDays, color: Colors.grey, size: 20.sp),
+              ],
+            ),
+          ),
+        ),
+        if (selectedExpiry != null)
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton(
+              onPressed: () => setState(() => selectedExpiry = null),
+              child: Text('Clear Date', style: TextStyle(color: Colors.red, fontSize: 12.sp)),
+            ),
+          ),
+        SizedBox(height: 32.h),
+        ElevatedButton(
+          onPressed: () async {
+            final newPrice = double.tryParse(discountController.text.trim());
+            if (newPrice != null && newPrice < property.price) {
+              await ref.read(propertyRepositoryProvider).updatePropertyDiscount(property.id, newPrice, offerExpiry: selectedExpiry);
+              if (context.mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('Offer applied successfully!'), backgroundColor: Colors.green),
+                );
+              }
+            } else if (discountController.text.trim().isEmpty) {
+              await ref.read(propertyRepositoryProvider).updatePropertyDiscount(property.id, null, offerExpiry: null);
+              if (context.mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('Offer removed!'), backgroundColor: Colors.orange),
+                );
+              }
+            } else {
+               if (context.mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('Invalid discounted price!'), backgroundColor: Colors.red),
+                );
+              }
+            }
+          },
+          style: ElevatedButton.styleFrom(
+            backgroundColor: AppTheme.primaryBlue,
+            padding: EdgeInsets.symmetric(vertical: 16.h),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.w)),
+          ),
+          child: Text('SAVE OFFER', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14.sp)),
+        ),
+      ],
+    );
+      },
     );
   }
 }
