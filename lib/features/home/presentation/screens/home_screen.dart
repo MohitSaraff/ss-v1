@@ -506,6 +506,24 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     BuildContext context,
     List<_CategoryData> items,
   ) {
+    if (context.isMobile) {
+      return Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: items
+            .map(
+              (item) => _buildCategoryItem(
+                context,
+                item.title,
+                item.icon,
+                item.onTap,
+                65.0, // Slightly smaller to guarantee fit on very small phones
+              ),
+            )
+            .toList(),
+      );
+    }
+
     return Center(
       child: Wrap(
         spacing: 32.w,

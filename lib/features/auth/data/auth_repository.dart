@@ -1,4 +1,5 @@
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sampatti_bazar/core/services/logger_service.dart';
@@ -110,32 +111,41 @@ class AuthRepository {
     try {
       LoggerService.i('Auth: Starting Google Sign In');
       
-      // Explicitly pass the web client ID from google-services.json (client_type: 3)
-      // to prevent DEVELOPER_ERROR on Android.
-      final GoogleSignIn googleSignIn = GoogleSignIn(
-        serverClientId: '987957373561-166rstgm0sr92vu36evpqe5j80qgdkuq.apps.googleusercontent.com',
-        scopes: ['email'],
-      );
-      
-      // Sign out first to ensure a clean session and force account picker
-      await googleSignIn.signOut();
-      
-      final GoogleSignInAccount? googleUser = await googleSignIn.signIn();
-      if (googleUser == null) {
-        LoggerService.w('Auth: Google Sign In cancelled by user');
-        return null;
+      if (kIsWeb) {
+        // Use Firebase Auth's built-in popup for Web, it handles client IDs automatically
+        GoogleAuthProvider authProvider = GoogleAuthProvider();
+        authProvider.addScope('email');
+        final userCredential = await _auth.signInWithPopup(authProvider);
+        LoggerService.i('Auth: Google Sign In Success (Web). UID: ${userCredential.user?.uid}');
+        return userCredential;
+      } else {
+        // Explicitly pass the web client ID from google-services.json (client_type: 3)
+        // to prevent DEVELOPER_ERROR on Android.
+        final GoogleSignIn googleSignIn = GoogleSignIn(
+          serverClientId: '987957373561-166rstgm0sr92vu36evpqe5j80qgdkuq.apps.googleusercontent.com',
+          scopes: ['email'],
+        );
+        
+        // Sign out first to ensure a clean session and force account picker
+        await googleSignIn.signOut();
+        
+        final GoogleSignInAccount? googleUser = await googleSignIn.signIn();
+        if (googleUser == null) {
+          LoggerService.w('Auth: Google Sign In cancelled by user');
+          return null;
+        }
+
+        final GoogleSignInAuthentication googleAuth = await googleUser.authentication;
+
+        final OAuthCredential credential = GoogleAuthProvider.credential(
+          accessToken: googleAuth.accessToken,
+          idToken: googleAuth.idToken,
+        );
+
+        final userCredential = await _auth.signInWithCredential(credential);
+        LoggerService.i('Auth: Google Sign In Success (Mobile). UID: ${userCredential.user?.uid}');
+        return userCredential;
       }
-
-      final GoogleSignInAuthentication googleAuth = await googleUser.authentication;
-
-      final OAuthCredential credential = GoogleAuthProvider.credential(
-        accessToken: googleAuth.accessToken,
-        idToken: googleAuth.idToken,
-      );
-
-      final userCredential = await _auth.signInWithCredential(credential);
-      LoggerService.i('Auth: Google Sign In Success. UID: ${userCredential.user?.uid}');
-      return userCredential;
     } catch (e, st) {
       LoggerService.e('Auth: Error during Google sign in', error: e, stack: st);
       rethrow;
