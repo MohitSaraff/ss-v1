@@ -200,13 +200,24 @@ class _PropertyManagementScreenState extends ConsumerState<PropertyManagementScr
         Container(
           padding: EdgeInsets.all(24.w),
           decoration: BoxDecoration(
-            color: const Color(0xFFFFF8F1),
+            gradient: LinearGradient(
+              colors: [const Color(0xFFFFF8F1), Colors.orange.withValues(alpha: 0.05)],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
             borderRadius: BorderRadius.circular(24.sp),
             border: Border.all(color: Colors.orange.withValues(alpha: 0.1)),
           ),
           child: Row(
             children: [
-              Icon(LucideIcons.sparkles, color: Colors.orange, size: 40.sp),
+              Container(
+                padding: EdgeInsets.all(12.w),
+                decoration: BoxDecoration(
+                  color: Colors.orange.withValues(alpha: 0.1),
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(LucideIcons.sparkles, color: Colors.orange, size: 32.sp),
+              ),
               SizedBox(width: 20.w),
               Expanded(
                 child: Column(
@@ -237,73 +248,183 @@ class _PropertyManagementScreenState extends ConsumerState<PropertyManagementScr
           ),
         ),
         SizedBox(height: 24.h),
-        _buildMaintenanceItem('AC Servicing', 'Next due: 15 June 2024', LucideIcons.snowflake, 'OVERDUE', Colors.red),
-        _buildMaintenanceItem('Water Tank Cleaning', 'Next due: 22 July 2024', LucideIcons.droplets, 'UPCOMING', Colors.blue),
-        _buildMaintenanceItem('Pest Control', 'Last done: 12 April 2024', LucideIcons.bug, 'COMPLETED', Colors.green),
+        _buildMaintenanceItem(
+          'AC Servicing',
+          'Next due: 15 June 2024',
+          LucideIcons.snowflake,
+          'OVERDUE',
+          Colors.red,
+          onTap: () => context.push('/services/other?category=AC Servicing'),
+        ),
+        _buildMaintenanceItem(
+          'Water Tank Cleaning',
+          'Next due: 22 July 2024',
+          LucideIcons.droplets,
+          'UPCOMING',
+          Colors.blue,
+          onTap: () => context.push('/services/other?category=Water Tank Cleaning'),
+        ),
+        _buildMaintenanceItem(
+          'Pest Control',
+          'Last done: 12 April 2024',
+          LucideIcons.bug,
+          'COMPLETED',
+          Colors.green,
+          onTap: () => context.push('/services/other?category=House cleaning'),
+        ),
         SizedBox(height: 32.h),
-        Text('QUICK ACTIONS', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 12.sp, letterSpacing: 1.2, color: Colors.grey)),
+        Text(
+          'QUICK ACTIONS',
+          style: TextStyle(
+            fontWeight: FontWeight.w900,
+            fontSize: 11.sp,
+            letterSpacing: 1.2,
+            color: Colors.grey[600],
+          ),
+        ),
         SizedBox(height: 16.h),
         Row(
           children: [
-            Expanded(child: _buildQuickAction('Book Cleaning', LucideIcons.brush)),
+            Expanded(
+              child: _buildQuickAction(
+                'Book Cleaning',
+                LucideIcons.brush,
+                onTap: () => context.push('/services/other?category=House cleaning'),
+              ),
+            ),
             SizedBox(width: 16.w),
-            Expanded(child: _buildQuickAction('Call Plumber', LucideIcons.wrench)),
+            Expanded(
+              child: _buildQuickAction(
+                'Call Plumber',
+                LucideIcons.wrench,
+                onTap: () => context.push('/services/other?category=Plumbing services'),
+              ),
+            ),
           ],
         ),
       ],
     );
   }
 
-  Widget _buildMaintenanceItem(String title, String subtitle, IconData icon, String status, Color statusColor) {
-    return Container(
-      margin: EdgeInsets.only(bottom: 16.h),
-      padding: EdgeInsets.all(16.w),
-      decoration: BoxDecoration(
-        color: context.cardColor,
-        borderRadius: BorderRadius.circular(16.w),
-        border: Border.all(color: context.borderColor),
-      ),
-      child: Row(
-        children: [
-          Container(
-            padding: EdgeInsets.all(12.w),
-            decoration: BoxDecoration(color: statusColor.withValues(alpha: 0.1), shape: BoxShape.circle),
-            child: Icon(icon, color: statusColor, size: 20.sp),
-          ),
-          SizedBox(width: 16.w),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(title, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14.sp)),
-                Text(subtitle, style: TextStyle(fontSize: 12.sp, color: Colors.grey)),
-              ],
+  Widget _buildMaintenanceItem(
+    String title,
+    String subtitle,
+    IconData icon,
+    String status,
+    Color statusColor, {
+    VoidCallback? onTap,
+  }) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        margin: EdgeInsets.only(bottom: 16.h),
+        padding: EdgeInsets.all(16.w),
+        decoration: BoxDecoration(
+          color: context.cardColor,
+          borderRadius: BorderRadius.circular(20.w),
+          border: Border.all(color: context.borderColor),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.02),
+              blurRadius: 10,
+              offset: const Offset(0, 4),
             ),
-          ),
-          Container(
-            padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
-            decoration: BoxDecoration(color: statusColor, borderRadius: BorderRadius.circular(6.w)),
-            child: Text(status, style: TextStyle(color: Colors.white, fontSize: 10.sp, fontWeight: FontWeight.bold)),
-          ),
-        ],
+          ],
+        ),
+        child: Row(
+          children: [
+            Container(
+              padding: EdgeInsets.all(12.w),
+              decoration: BoxDecoration(
+                color: statusColor.withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(14.w),
+              ),
+              child: Icon(icon, color: statusColor, size: 20.sp),
+            ),
+            SizedBox(width: 16.w),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: TextStyle(
+                      fontWeight: FontWeight.w800,
+                      fontSize: 14.sp,
+                      color: context.primaryTextColor,
+                    ),
+                  ),
+                  SizedBox(height: 2.h),
+                  Text(
+                    subtitle,
+                    style: TextStyle(
+                      fontSize: 12.sp,
+                      color: context.secondaryTextColor,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Container(
+              padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 6.h),
+              decoration: BoxDecoration(
+                color: statusColor,
+                borderRadius: BorderRadius.circular(8.w),
+                boxShadow: [
+                  BoxShadow(
+                    color: statusColor.withValues(alpha: 0.3),
+                    blurRadius: 8,
+                    offset: const Offset(0, 2),
+                  ),
+                ],
+              ),
+              child: Text(
+                status,
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 10.sp,
+                  fontWeight: FontWeight.w900,
+                  letterSpacing: 0.5,
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
 
-  Widget _buildQuickAction(String title, IconData icon) {
-    return Container(
-      padding: EdgeInsets.all(16.w),
-      decoration: BoxDecoration(
-        color: context.cardColor,
-        borderRadius: BorderRadius.circular(16.w),
-        border: Border.all(color: context.borderColor),
-      ),
-      child: Column(
-        children: [
-          Icon(icon, color: AppTheme.primaryBlue, size: 24.sp),
-          SizedBox(height: 8.h),
-          Text(title, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12.sp)),
-        ],
+  Widget _buildQuickAction(String title, IconData icon, {VoidCallback? onTap}) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: EdgeInsets.all(16.w),
+        decoration: BoxDecoration(
+          color: context.cardColor,
+          borderRadius: BorderRadius.circular(20.w),
+          border: Border.all(color: context.borderColor),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.02),
+              blurRadius: 10,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
+        child: Column(
+          children: [
+            Icon(icon, color: AppTheme.primaryBlue, size: 24.sp),
+            SizedBox(height: 12.h),
+            Text(
+              title,
+              style: TextStyle(
+                fontWeight: FontWeight.w800,
+                fontSize: 13.sp,
+                color: context.primaryTextColor,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

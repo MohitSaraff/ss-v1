@@ -14,7 +14,8 @@ import 'package:sampatti_bazar/l10n/app_localizations.dart';
 import 'package:sampatti_bazar/core/widgets/contact_bottom_sheet.dart';
 
 class OtherServicesScreen extends ConsumerStatefulWidget {
-  const OtherServicesScreen({super.key});
+  final String? initialCategory;
+  const OtherServicesScreen({super.key, this.initialCategory});
 
   @override
   ConsumerState<OtherServicesScreen> createState() =>
@@ -29,9 +30,11 @@ class _OtherServicesScreenState extends ConsumerState<OtherServicesScreen> {
   final _zipController = TextEditingController();
   final _descriptionController = TextEditingController();
 
-  String _selectedCategory = 'Electrical fitting & services';
+  late String _selectedCategory;
   String? _selectedLaborType;
   final List<String> _categories = [
+    'AC Servicing',
+    'Water Tank Cleaning',
     'Electrical fitting & services',
     'Plumbing services',
     'House painting',
@@ -54,6 +57,7 @@ class _OtherServicesScreenState extends ConsumerState<OtherServicesScreen> {
   @override
   void initState() {
     super.initState();
+    _selectedCategory = widget.initialCategory ?? 'Electrical fitting & services';
   }
 
   Future<void> _fetchLocation() async {
@@ -292,7 +296,11 @@ class _OtherServicesScreenState extends ConsumerState<OtherServicesScreen> {
     final l10n = AppLocalizations.of(context)!;
     bool isSelected = _selectedCategory == label;
     String displayLabel = label;
-    if (label == 'Electrical fitting & services') {
+    if (label == 'AC Servicing') {
+      displayLabel = 'AC Servicing';
+    } else if (label == 'Water Tank Cleaning') {
+      displayLabel = 'Tank Cleaning';
+    } else if (label == 'Electrical fitting & services') {
       displayLabel = l10n.electrical;
     } else if (label == 'Plumbing services') {
       displayLabel = l10n.plumbing;

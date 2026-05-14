@@ -200,7 +200,10 @@ final goRouter = GoRouter(
     ),
     GoRoute(
       path: '/services/construction',
-      builder: (context, state) => const ConstructionScreen(),
+      builder: (context, state) {
+        final service = state.uri.queryParameters['service'];
+        return ConstructionScreen(initialService: service);
+      },
     ),
     GoRoute(
       path: '/services/marketplace',
@@ -231,7 +234,10 @@ final goRouter = GoRouter(
     ),
     GoRoute(
       path: '/services/other',
-      builder: (context, state) => const OtherServicesScreen(),
+      builder: (context, state) {
+        final category = state.uri.queryParameters['category'];
+        return OtherServicesScreen(initialCategory: category);
+      },
     ),
     GoRoute(
       path: '/services/tracking',

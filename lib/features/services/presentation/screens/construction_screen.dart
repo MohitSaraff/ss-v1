@@ -16,7 +16,8 @@ import 'package:sampatti_bazar/core/utils/responsive.dart';
 import 'package:sampatti_bazar/core/services/location_service.dart';
 
 class ConstructionScreen extends ConsumerStatefulWidget {
-  const ConstructionScreen({super.key});
+  final String? initialService;
+  const ConstructionScreen({super.key, this.initialService});
 
   @override
   ConsumerState<ConstructionScreen> createState() => _ConstructionScreenState();
@@ -25,8 +26,13 @@ class ConstructionScreen extends ConsumerStatefulWidget {
 class _ConstructionScreenState extends ConsumerState<ConstructionScreen> {
   final _formKey = GlobalKey<FormState>();
   final String _selectedCategory = 'Residential'; // Residential or Commercial
-  String _selectedService =
-      'Construction'; // Construction, Architecture, Interiors, Consultation, Borewell
+  late String _selectedService;
+
+  @override
+  void initState() {
+    super.initState();
+    _selectedService = widget.initialService ?? 'Construction';
+  }
 
   final List<String> _services = [
     'Construction',
