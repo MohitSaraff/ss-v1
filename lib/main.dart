@@ -47,71 +47,89 @@ void main() async {
       debugPrint('Firebase initialized successfully: ${Firebase.app().name}');
 
       // Initialize Crashlytics
-      FlutterError.onError = (errorDetails) {
-        FirebaseCrashlytics.instance.recordFlutterFatalError(errorDetails);
-      };
+      if (!kIsWeb) {
+        FlutterError.onError = (errorDetails) {
+          FirebaseCrashlytics.instance.recordFlutterFatalError(errorDetails);
+        };
 
-      // Pass all uncaught asynchronous errors that aren't handled by the Flutter framework to Crashlytics
-      PlatformDispatcher.instance.onError = (error, stack) {
-        FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
-        return true;
-      };
+        // Pass all uncaught asynchronous errors that aren't handled by the Flutter framework to Crashlytics
+        PlatformDispatcher.instance.onError = (error, stack) {
+          FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
+          return true;
+        };
+      }
 
       // Ensure analytics is enabled
-      await FirebaseAnalytics.instance.setAnalyticsCollectionEnabled(true);
+      try {
+        await FirebaseAnalytics.instance.setAnalyticsCollectionEnabled(true);
+      } catch (e) {
+        debugPrint('Analytics init error: $e');
+      }
 
-      // Initialize FCM
-      FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
-      
-      // Setup Local Notifications for Foreground
-      await flutterLocalNotificationsPlugin
-          .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()
-          ?.createNotificationChannel(channel);
+      try {
+        if (!kIsWeb) {
+          // Initialize FCM
+          FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
+          
+          // Setup Local Notifications for Foreground
+          await flutterLocalNotificationsPlugin
+              .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()
+              ?.createNotificationChannel(channel);
 
-      await FirebaseMessaging.instance.setForegroundNotificationPresentationOptions(
-        alert: true,
-        badge: true,
-        sound: true,
-      );
-
-      await FirebaseMessaging.instance.requestPermission();
-      
-      // Foreground Listener
-      FirebaseMessaging.onMessage.listen((RemoteMessage message) {
-        RemoteNotification? notification = message.notification;
-        AndroidNotification? android = message.notification?.android;
-
-        if (notification != null && android != null) {
-          flutterLocalNotificationsPlugin.show(
-            id: notification.hashCode,
-            title: notification.title,
-            body: notification.body,
-            notificationDetails: NotificationDetails(
-              android: AndroidNotificationDetails(
-                channel.id,
-                channel.name,
-                channelDescription: channel.description,
-                importance: Importance.max,
-                priority: Priority.high,
-                icon: '@mipmap/launcher_icon',
-              ),
-            ),
+          await FirebaseMessaging.instance.setForegroundNotificationPresentationOptions(
+            alert: true,
+            badge: true,
+            sound: true,
           );
         }
-      });
-      
-      try {
-        await FirebaseMessaging.instance.getToken();
-        LoggerService.i('Startup: FCM Token initialized');
+
+        // Do not block UI startup for permissions
+        Future.microtask(() async {
+          try {
+            await FirebaseMessaging.instance.requestPermission();
+            
+            if (!kIsWeb) {
+              FirebaseMessaging.onMessage.listen((RemoteMessage message) {
+                RemoteNotification? notification = message.notification;
+                AndroidNotification? android = message.notification?.android;
+
+                if (notification != null && android != null) {
+                  flutterLocalNotificationsPlugin.show(
+                    id: notification.hashCode,
+                    title: notification.title,
+                    body: notification.body,
+                    notificationDetails: NotificationDetails(
+                      android: AndroidNotificationDetails(
+                        channel.id,
+                        channel.name,
+                        channelDescription: channel.description,
+                        importance: Importance.max,
+                        priority: Priority.high,
+                        icon: '@mipmap/launcher_icon',
+                      ),
+                    ),
+                  );
+                }
+              });
+            }
+            
+            await FirebaseMessaging.instance.getToken();
+            LoggerService.i('Startup: FCM Token initialized');
+          } catch (e) {
+            LoggerService.e('Startup: FCM permission/token error', error: e);
+          }
+        });
       } catch (e) {
-        LoggerService.e('Startup: Could not get FCM token', error: e);
+        debugPrint('Non-fatal notification setup error: $e');
       }
 
       runApp(const ProviderScope(child: SampattiBazarApp()));
     },
     (error, stack) {
       // Catch errors outside the framework
-      FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
+      if (!kIsWeb) {
+        FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
+      }
       debugPrint('Uncaught Error: $error');
     },
   );
@@ -122,7 +140,6 @@ class SampattiBazarApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // Initialize Responsive utility
     return LayoutBuilder(
       builder: (context, constraints) {
         return OrientationBuilder(
