@@ -114,7 +114,7 @@ class _PropertyFeedScreenState extends ConsumerState<PropertyFeedScreen> {
         return false;
       }
 
-      if (_verifiedOnly && !(p.isVerified || p.isZeroBrokerage)) return false;
+      if (_verifiedOnly && !p.isVerified) return false;
       if (_reraOnly) {
         final hasRera = p.isVerified ||
             p.title.toLowerCase().contains('rera') ||
@@ -129,8 +129,8 @@ class _PropertyFeedScreenState extends ConsumerState<PropertyFeedScreen> {
     switch (_selectedSort) {
       case 'Verified first':
         list.sort((a, b) =>
-            ((b.isVerified || b.isZeroBrokerage) ? 1 : 0)
-                .compareTo((a.isVerified || a.isZeroBrokerage) ? 1 : 0));
+            (b.isVerified ? 1 : 0)
+                .compareTo(a.isVerified ? 1 : 0));
         break;
       case 'Newest first':
         list.sort((a, b) => b.createdAt.compareTo(a.createdAt));
@@ -761,7 +761,7 @@ class _PropertyFeedScreenState extends ConsumerState<PropertyFeedScreen> {
                                               : p.propertyType,
                                   areaLabel: '${p.areaSqFt.toInt()} sq.ft.',
                                   isVerified:
-                                      p.isVerified || p.isZeroBrokerage,
+                                      p.isVerified,
                                   isSaved: isSaved,
                                   onTap: () => context
                                       .push('/properties/detail/${p.id}'),
