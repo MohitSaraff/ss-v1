@@ -18,44 +18,47 @@ class MainLayoutScreen extends ConsumerStatefulWidget {
 
 class _MainLayoutScreenState extends ConsumerState<MainLayoutScreen> {
   @override
-  void initState() {
-    super.initState();
-  }
-
-  @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final isDark = context.isDarkMode;
+    final inactiveColor = isDark ? Colors.white60 : const Color(0xFF52525B);
+
     return Scaffold(
       body: widget.navigationShell,
       bottomNavigationBar: Container(
         decoration: BoxDecoration(
-          color: context.scaffoldColor,
+          color: isDark ? AppTheme.cardDark : Colors.white,
+          border: Border(
+            top: BorderSide(color: context.borderColor, width: 1),
+          ),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.05),
-              blurRadius: 10,
-              offset: const Offset(0, -5),
+              color: Colors.black.withValues(alpha: 0.04),
+              blurRadius: 14,
+              offset: const Offset(0, -4),
             ),
           ],
         ),
         child: SafeArea(
           child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
+            padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 10.h),
             child: GNav(
-              rippleColor: AppTheme.primaryBlue.withValues(alpha: 0.1),
-              hoverColor: AppTheme.primaryBlue.withValues(alpha: 0.05),
-              gap: 8,
-              activeColor: AppTheme.primaryBlue,
-              iconSize: 22.sp,
-              padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
-              duration: const Duration(milliseconds: 400),
-              tabBackgroundColor: AppTheme.primaryBlue.withValues(alpha: 0.1),
-              color: context.isDarkMode ? Colors.white54 : Colors.grey[600],
+              rippleColor: AppTheme.primaryOrange.withValues(alpha: 0.12),
+              hoverColor: AppTheme.primaryOrange.withValues(alpha: 0.06),
+              gap: 7,
+              activeColor: Colors.white,
+              iconSize: 20.sp,
+              padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 10.h),
+              duration: const Duration(milliseconds: 280),
+              tabBackgroundColor: AppTheme.primaryOrange,
+              tabBorderRadius: 24,
+              color: inactiveColor,
               selectedIndex: widget.navigationShell.currentIndex,
               textStyle: TextStyle(
+                fontFamily: 'Poppins',
                 fontSize: 12.sp,
-                fontWeight: FontWeight.w900,
-                color: AppTheme.primaryBlue,
+                fontWeight: FontWeight.w600,
+                color: Colors.white,
               ),
               onTabChange: (index) {
                 widget.navigationShell.goBranch(
@@ -67,42 +70,18 @@ class _MainLayoutScreenState extends ConsumerState<MainLayoutScreen> {
                 GButton(
                   icon: LucideIcons.house,
                   text: l10n.homeLabel,
-                  leading: Icon(
-                    LucideIcons.house,
-                    color: widget.navigationShell.currentIndex == 0
-                        ? AppTheme.primaryBlue
-                        : (context.isDarkMode ? Colors.white54 : Colors.grey[600]),
-                  ),
+                ),
+                const GButton(
+                  icon: LucideIcons.compass,
+                  text: 'Explore',
                 ),
                 GButton(
                   icon: LucideIcons.layoutGrid,
                   text: l10n.servicesLabel,
-                  leading: Icon(
-                    LucideIcons.layoutGrid,
-                    color: widget.navigationShell.currentIndex == 1
-                        ? AppTheme.primaryBlue
-                        : (context.isDarkMode ? Colors.white54 : Colors.grey[600]),
-                  ),
                 ),
-                GButton(
-                  icon: LucideIcons.mapPin,
-                  text: l10n.trackingLabel,
-                  leading: Icon(
-                    LucideIcons.mapPin,
-                    color: widget.navigationShell.currentIndex == 2
-                        ? AppTheme.primaryBlue
-                        : (context.isDarkMode ? Colors.white54 : Colors.grey[600]),
-                  ),
-                ),
-                GButton(
-                  icon: LucideIcons.messageSquare,
-                  text: l10n.messagesLabel,
-                  leading: Icon(
-                    LucideIcons.messageSquare,
-                    color: widget.navigationShell.currentIndex == 3
-                        ? AppTheme.primaryBlue
-                        : (context.isDarkMode ? Colors.white54 : Colors.grey[600]),
-                  ),
+                const GButton(
+                  icon: LucideIcons.user,
+                  text: 'Profile',
                 ),
               ],
             ),

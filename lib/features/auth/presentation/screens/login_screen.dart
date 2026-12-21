@@ -3,15 +3,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:sampatti_bazar/core/services/logger_service.dart';
 import 'package:sampatti_bazar/core/theme/app_theme.dart';
 import 'package:sampatti_bazar/core/utils/responsive.dart';
 import 'package:sampatti_bazar/core/utils/routing_utils.dart';
 import 'package:sampatti_bazar/features/auth/data/auth_repository.dart';
 import 'package:sampatti_bazar/features/auth/data/user_repository.dart';
-import 'package:sampatti_bazar/l10n/app_localizations.dart';
-import 'package:sampatti_bazar/shared/widgets/primary_button.dart';
-import 'package:sampatti_bazar/core/utils/validators.dart';
+import 'package:sampatti_bazar/shared/widgets/figma_components.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
@@ -21,11 +18,9 @@ class LoginScreen extends ConsumerStatefulWidget {
 }
 
 class _LoginScreenState extends ConsumerState<LoginScreen> {
-  final _formKey = GlobalKey<FormState>();
-  final TextEditingController _phoneController = TextEditingController();
-  final TextEditingController _emailController = TextEditingController();
-  final TextEditingController _passwordController = TextEditingController();
-  final TextEditingController _resetEmailController = TextEditingController();
+  final _phoneController = TextEditingController();
+  final _emailController = TextEditingController();
+  final _passwordController = TextEditingController();
   bool _isLoading = false;
   bool _isEmailLogin = false;
 
@@ -34,270 +29,84 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     _phoneController.dispose();
     _emailController.dispose();
     _passwordController.dispose();
-    _resetEmailController.dispose();
     super.dispose();
   }
 
-  Future<void> _onForgotPassword() async {
-    final l10n = AppLocalizations.of(context)!;
-    _resetEmailController.text = _emailController.text.trim();
-    await showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (ctx) => Padding(
-        padding: EdgeInsets.only(
-          bottom: MediaQuery.of(ctx).viewInsets.bottom,
-        ),
-        child: Container(
-          padding: EdgeInsets.all(24.0.w),
-          decoration: BoxDecoration(
-            color: context.scaffoldColor,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(24.0.w)),
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                l10n.resetPassword,
-                style: TextStyle(
-                  fontFamily: 'Poppins',
-                  fontSize: 22.0.sp,
-                  fontWeight: FontWeight.w900,
-                  color: context.primaryTextColor,
-                ),
-              ),
-              SizedBox(height: 8.0.h),
-              Text(
-                l10n.resetLinkMessage,
-                style: TextStyle(
-                  fontFamily: 'Poppins',
-                  fontSize: 13.0.sp,
-                  color: context.secondaryTextColor,
-                  height: 1.5,
-                ),
-              ),
-              SizedBox(height: 24.0.h),
-              Text(
-                l10n.emailAddress.toUpperCase(),
-                style: TextStyle(
-                  fontFamily: 'Poppins',
-                  fontSize: 10.0.sp,
-                  fontWeight: FontWeight.w900,
-                  color: Colors.grey.shade600,
-                  letterSpacing: 1.0,
-                ),
-              ),
-              SizedBox(height: 8.0.h),
-              TextField(
-                controller: _resetEmailController,
-                keyboardType: TextInputType.emailAddress,
-                style: TextStyle(
-                  fontFamily: 'Poppins',
-                  fontWeight: FontWeight.w700,
-                  fontSize: 16.0.sp,
-                  color: context.primaryTextColor,
-                ),
-                decoration: InputDecoration(
-                  hintText: 'e.g. rahul@example.com',
-                  hintStyle: TextStyle(
-                    fontFamily: 'Poppins',
-                    color: Colors.grey.shade400,
-                    fontWeight: FontWeight.w500,
-                    fontSize: 13.0.sp,
-                  ),
-                  border: UnderlineInputBorder(
-                    borderSide: BorderSide(color: Colors.black87, width: 2.0.h),
-                  ),
-                  enabledBorder: UnderlineInputBorder(
-                    borderSide: BorderSide(color: Colors.black87, width: 2.0.h),
-                  ),
-                  focusedBorder: UnderlineInputBorder(
-                    borderSide:
-                        BorderSide(color: AppTheme.primaryBlue, width: 2.0.h),
-                  ),
-                  isDense: true,
-                  contentPadding: EdgeInsets.symmetric(vertical: 8.0.h),
-                  filled: false,
-                ),
-              ),
-              SizedBox(height: 32.0.h),
-              SizedBox(
-                width: double.infinity,
-                height: 56.0.h,
-                child: StatefulBuilder(
-                  builder: (ctx2, setModalState) => ElevatedButton(
-                    onPressed: () async {
-                      final email = _resetEmailController.text.trim();
-                      if (email.isEmpty || !email.contains('@')) return;
-                      setModalState(() {});
-                      try {
-                        await ref
-                            .read(authRepositoryProvider)
-                            .sendPasswordResetEmail(email);
-                        if (!mounted) return;
-                        Navigator.pop(context);
-                        ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(l10n.resetLinkSent),
-                              backgroundColor: Colors.green,
-                            ),
-                          );
-                      } catch (e) {
-                        if (mounted) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(e.toString().replaceAll('Exception: ', '')),
-                              backgroundColor: Colors.red,
-                            ),
-                          );
-                        }
-                      }
-                    },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppTheme.primaryBlue,
-                      foregroundColor: Colors.white,
-                      shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12.0.w)),
-                    ),
-                    child: Text(
-                      l10n.sendResetLink,
-                      style: TextStyle(
-                          fontFamily: 'Poppins',
-                          fontWeight: FontWeight.w900,
-                          letterSpacing: 1),
-                    ),
-                  ),
-                ),
-              ),
-              SizedBox(height: 16.0.h),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
   void _onGetOtp() async {
-    if (!(_formKey.currentState?.validate() ?? false)) return;
-
     final phone = _phoneController.text.trim();
-    if (phone.length == 10) {
-      setState(() {
-        _isLoading = true;
-      });
-      LoggerService.i('Attempting OTP verification for: +91$phone');
-      try {
-        await ref
-            .read(authRepositoryProvider)
-            .verifyPhoneNumber(
-              phoneNumber: '+91$phone',
-              verificationCompleted: (credential) async {
-                LoggerService.i('Auto-verification completed for: +91$phone');
-                await FirebaseAuth.instance.signInWithCredential(credential);
-                if (mounted) {
-                  final userRepo = ref.read(userRepositoryProvider);
-                  final profile = await userRepo.getUser(
-                    FirebaseAuth.instance.currentUser!.uid,
-                  );
-                  if (mounted) {
-                    if (profile == null) {
-                      context.go('/onboarding');
-                    } else {
-                      RoutingUtils.navigateByRole(context, profile.role);
-                    }
-                  }
-                }
-              },
-              verificationFailed: (e) {
-                LoggerService.e(
-                  'Phone verification failed',
-                  error: e,
-                  stack: StackTrace.current,
-                );
-                if (mounted) {
-                  setState(() {
-                    _isLoading = false;
-                  });
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text(e.message ?? 'Verification failed')),
-                  );
-                }
-              },
-              codeSent: (verificationId) {
-                if (mounted) {
-                  LoggerService.i('OTP code sent to: +91$phone');
-                  setState(() {
-                    _isLoading = false;
-                  });
-                  context.push(
-                    '/otp',
-                    extra: {
-                      'phoneNumber': phone,
-                      'verificationId': verificationId,
-                    },
-                  );
-                }
-              },
-              codeAutoRetrievalTimeout: (verificationId) {},
-            );
-      } catch (e) {
-        LoggerService.e(
-          'Error during phone authentication',
-          error: e,
-          stack: StackTrace.current,
-        );
-        if (mounted) {
-          setState(() {
-            _isLoading = false;
-          });
-          ScaffoldMessenger.of(
-            context,
-          ).showSnackBar(SnackBar(content: Text(e.toString())));
-        }
-      }
+    if (phone.length < 10) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Please enter a valid 10-digit mobile number'),
+        ),
+      );
+      return;
     }
+
+    setState(() => _isLoading = true);
+
+    await ref.read(authRepositoryProvider).verifyPhoneNumber(
+          phoneNumber: '+91$phone',
+          verificationCompleted: (credential) async {
+            if (!mounted) return;
+            await FirebaseAuth.instance.signInWithCredential(credential);
+            if (!mounted) return;
+            setState(() => _isLoading = false);
+            final user = ref.read(authRepositoryProvider).currentUser;
+            if (user != null) {
+              final profile =
+                  await ref.read(userRepositoryProvider).getUser(user.uid);
+              if (!mounted) return;
+              if (profile == null) {
+                context.go('/onboarding');
+              } else {
+                RoutingUtils.navigateByRole(context, profile.role);
+              }
+            }
+          },
+          verificationFailed: (e) {
+            if (!mounted) return;
+            setState(() => _isLoading = false);
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text('Verification failed: ${e.message}')),
+            );
+          },
+          codeSent: (verificationId) {
+            if (!mounted) return;
+            setState(() => _isLoading = false);
+            context.push(
+              '/otp',
+              extra: {
+                'phoneNumber': phone,
+                'verificationId': verificationId,
+              },
+            );
+          },
+          codeAutoRetrievalTimeout: (_) {},
+        );
   }
 
   void _onEmailLogin() async {
-    if (!(_formKey.currentState?.validate() ?? false)) return;
-
     final email = _emailController.text.trim();
     final password = _passwordController.text.trim();
-
-    setState(() {
-      _isLoading = true;
-    });
-    LoggerService.i('Attempting email login for: $email');
-    try {
-      final authRepo = ref.read(authRepositoryProvider);
-      try {
-        await authRepo.signInWithEmailAndPassword(email, password);
-        LoggerService.i('Email login successful for: $email');
-      } on FirebaseAuthException catch (e) {
-        if (e.code == 'user-not-found' ||
-            e.code == 'invalid-credential' ||
-            e.code == 'invalid-email') {
-          try {
-            await authRepo.createUserWithEmailAndPassword(email, password);
-          } on FirebaseAuthException catch (regErr) {
-            if (regErr.code == 'email-already-in-use') {
-              throw Exception('Incorrect password for this email.');
-            } else {
-              throw Exception(regErr.message ?? 'Registration failed.');
-            }
-          }
-        } else {
-          rethrow;
-        }
-      }
-
-      final userRepo = ref.read(userRepositoryProvider);
-      final profile = await userRepo.getUser(
-        FirebaseAuth.instance.currentUser!.uid,
+    if (email.isEmpty || password.length < 6) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Enter a valid email and 6+ character password'),
+        ),
       );
-      if (mounted) {
+      return;
+    }
+    setState(() => _isLoading = true);
+    try {
+      await ref
+          .read(authRepositoryProvider)
+          .signInWithEmailAndPassword(email, password);
+      if (!mounted) return;
+      final user = ref.read(authRepositoryProvider).currentUser;
+      if (user != null) {
+        final profile = await ref.read(userRepositoryProvider).getUser(user.uid);
+        if (!mounted) return;
         if (profile == null) {
           context.go('/onboarding');
         } else {
@@ -305,446 +114,316 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         }
       }
     } catch (e) {
-      LoggerService.e(
-        'Error during email authentication',
-        error: e,
-        stack: StackTrace.current,
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Login failed: $e')),
       );
-      if (mounted) {
-        setState(() {
-          _isLoading = false;
-        });
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(e.toString().replaceAll('Exception: ', ''))),
-        );
-      }
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
     }
   }
 
   void _onGoogleSignIn() async {
-    setState(() {
-      _isLoading = true;
-    });
-    LoggerService.i('Attempting Google Sign In');
+    setState(() => _isLoading = true);
     try {
-      final credential = await ref.read(authRepositoryProvider).signInWithGoogle();
-      if (credential != null && mounted) {
-        final userRepo = ref.read(userRepositoryProvider);
-        final userProfile = await userRepo.getUser(credential.user!.uid);
+      final cred = await ref.read(authRepositoryProvider).signInWithGoogle();
+      if (!mounted) return;
+      if (cred != null && cred.user != null) {
+        final profile =
+            await ref.read(userRepositoryProvider).getUser(cred.user!.uid);
         if (!mounted) return;
-
-        if (userProfile == null) {
-          LoggerService.i('Google User profile not found, navigating to onboarding');
+        if (profile == null) {
           context.go('/onboarding');
         } else {
-          LoggerService.i('Google User profile found, navigating to home');
-          RoutingUtils.navigateByRole(context, userProfile.role);
-        }
-      } else {
-        if (mounted) {
-          setState(() {
-            _isLoading = false;
-          });
+          RoutingUtils.navigateByRole(context, profile.role);
         }
       }
     } catch (e) {
-      LoggerService.e('Google Sign-In Error: $e', error: e);
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Google Sign-In failed: $e')),
-        );
-      }
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Google sign-in failed: $e')),
+      );
     } finally {
-      if (mounted) {
-        setState(() {
-          _isLoading = false;
-        });
-      }
+      if (mounted) setState(() => _isLoading = false);
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-
     return Scaffold(
-      backgroundColor: context.scaffoldColor,
+      backgroundColor: AppTheme.surfaceLight,
       body: Container(
-        decoration: BoxDecoration(
+        width: double.infinity,
+        height: double.infinity,
+        decoration: const BoxDecoration(
           gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: context.isDarkMode 
-              ? [Colors.black, Colors.grey.shade900]
-              : [Colors.white, Colors.blue.shade50.withValues(alpha: 0.3)],
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              Color(0xFFFFEFE4),
+              AppTheme.surfaceLight,
+              AppTheme.surfaceLight,
+            ],
+            stops: [0.0, 0.28, 1.0],
           ),
         ),
         child: SafeArea(
-          child: Column(
-          children: [
-            Expanded(
-              child: SingleChildScrollView(
-                padding: EdgeInsets.symmetric(
-                  horizontal: 24.0.w,
-                  vertical: 32.0.h,
+          child: SingleChildScrollView(
+            padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 20.h),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SizedBox(height: 16.h),
+                const Center(
+                  child: SampattiLogo(fontSize: 28, showTagline: true),
                 ),
-                child: Form(
-                  key: _formKey,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Center(
-                        child: Container(
-                          padding: EdgeInsets.all(16.w),
-                          decoration: BoxDecoration(
-                            color: AppTheme.primaryBlue,
-                            borderRadius: BorderRadius.circular(16.w),
-                          ),
-                          child: Icon(
-                            LucideIcons.house,
-                            color: Colors.white,
-                            size: 32.w,
-                          ),
-                        ),
-                      ),
-                      SizedBox(height: 32.h),
-                      Text(
-                        l10n.welcomeTo,
-                        style: TextStyle(
-                          fontFamily: 'Poppins',
-                          fontSize: 24.sp,
-                          fontWeight: FontWeight.w900,
-                          color: context.primaryTextColor,
-                          letterSpacing: -0.5,
-                        ),
-                      ),
-                      Text(
-                        l10n.sampattiBazar,
-                        style: TextStyle(
-                          fontFamily: 'Poppins',
-                          fontSize: 26.sp,
-                          fontWeight: FontWeight.w900,
-                          color: AppTheme.primaryBlue,
-                          letterSpacing: -0.5,
-                          height: 1.2,
-                        ),
-                      ),
-                      SizedBox(height: 16.h),
-                      Text(
-                        _isEmailLogin
-                            ? l10n.emailLoginHint
-                            : 'Enter your phone number to get started',
-                        style: TextStyle(
-                          fontFamily: 'Poppins',
-                          fontSize: 12.sp,
-                          fontWeight: FontWeight.w500,
-                          color: context.secondaryTextColor,
-                        ),
-                      ),
-                      SizedBox(height: 32.h),
+                SizedBox(height: 36.h),
+                Text(
+                  'Welcome To\nSampattibazar',
+                  style: TextStyle(
+                    fontFamily: 'Poppins',
+                    fontSize: 24.sp,
+                    fontWeight: FontWeight.w700,
+                    color: AppTheme.navyDark,
+                    height: 1.25,
+                  ),
+                ),
+                SizedBox(height: 8.h),
+                Text(
+                  _isEmailLogin
+                      ? 'Sign in with your email and password'
+                      : 'Enter your mobile number to get a 6-digit verification code',
+                  style: TextStyle(
+                    fontFamily: 'Poppins',
+                    fontSize: 13.sp,
+                    color: AppTheme.textSecondary,
+                  ),
+                ),
+                SizedBox(height: 28.h),
 
-                      if (!_isEmailLogin) ...[
-                        Text(
-                          l10n.mobileNumber.toUpperCase(),
-                          style: TextStyle(
-                            fontFamily: 'Poppins',
-                            fontSize: 10.sp,
-                            fontWeight: FontWeight.w900,
-                            color: Colors.grey.shade600,
-                            letterSpacing: 1.0,
-                          ),
-                        ),
-                        SizedBox(height: 8.h),
-                        Row(
-                          crossAxisAlignment: CrossAxisAlignment.baseline,
-                          textBaseline: TextBaseline.alphabetic,
-                          children: [
-                            Text(
-                              '+91',
-                              style: TextStyle(
-                                fontFamily: 'Poppins',
-                                fontWeight: FontWeight.w900,
-                                fontSize: 20.sp,
-                                color: context.primaryTextColor,
-                              ),
-                            ),
-                            SizedBox(width: 12.w),
-                            Expanded(
-                              child: TextFormField(
-                                controller: _phoneController,
-                                keyboardType: TextInputType.phone,
-                                cursorColor: AppTheme.primaryBlue,
-                                style: TextStyle(
-                                  fontFamily: 'Poppins',
-                                  fontWeight: FontWeight.w900,
-                                  fontSize: 20.sp,
-                                  color: Colors.blue.shade900,
-                                  letterSpacing: 2.0,
-                                ),
-                                decoration: InputDecoration(
-                                  hintText: '00000 00000',
-                                  hintStyle: TextStyle(
-                                    fontFamily: 'Poppins',
-                                    fontWeight: FontWeight.w900,
-                                    fontSize: 20.sp,
-                                    color: Colors.grey.shade100,
-                                    letterSpacing: 2.0,
-                                  ),
-                                  border: InputBorder.none,
-                                  enabledBorder: InputBorder.none,
-                                  focusedBorder: InputBorder.none,
-                                  errorStyle: const TextStyle(
-                                    height: 0,
-                                    fontSize: 0,
-                                  ), // Hide default error text
-                                  isDense: true,
-                                  contentPadding: EdgeInsets.zero,
-                                  filled: false,
-                                ),
-                                validator: (val) => Validators.phone(val, l10n),
-                              ),
-                            ),
-                          ],
-                        ),
+                if (!_isEmailLogin) ...[
+                  Text(
+                    'Mobile Number',
+                    style: TextStyle(
+                      fontFamily: 'Poppins',
+                      fontSize: 13.sp,
+                      fontWeight: FontWeight.w600,
+                      color: AppTheme.textPrimary,
+                    ),
+                  ),
+                  SizedBox(height: 8.h),
+                  Container(
+                    height: 54.h,
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(14.w),
+                      border: Border.all(color: AppTheme.borderLight, width: 1.2),
+                    ),
+                    child: Row(
+                      children: [
                         Container(
-                          height: 2.h,
-                          color: context.borderColor,
-                          margin: EdgeInsets.only(top: 8.h),
-                        ),
-                      ] else ...[
-                        // Flat style for Email Login fields
-                        Text(
-                          l10n.emailAddress.toUpperCase(),
-                          style: TextStyle(
-                            fontFamily: 'Poppins',
-                            fontSize: 10.sp,
-                            fontWeight: FontWeight.w900,
-                            color: Colors.grey.shade600,
-                            letterSpacing: 1.0,
+                          padding: EdgeInsets.symmetric(horizontal: 14.w),
+                          decoration: const BoxDecoration(
+                            border: Border(
+                              right: BorderSide(color: AppTheme.borderLight),
+                            ),
                           ),
-                        ),
-                        TextFormField(
-                          controller: _emailController,
-                          keyboardType: TextInputType.emailAddress,
-                          style: TextStyle(
-                            fontWeight: FontWeight.w700,
-                            fontSize: 16.sp,
-                          ),
-                          decoration: InputDecoration(
-                            hintText: 'e.g., example@domain.com',
-                            hintStyle: TextStyle(
-                              color: Colors.grey.shade400,
-                              fontWeight: FontWeight.w500,
-                              fontSize: 13.sp,
-                            ),
-                            border: UnderlineInputBorder(
-                              borderSide: BorderSide(
-                                color: Colors.black87,
-                                width: 2.h,
-                              ),
-                            ),
-                            enabledBorder: UnderlineInputBorder(
-                              borderSide: BorderSide(
-                                color: Colors.black87,
-                                width: 2.h,
-                              ),
-                            ),
-                            focusedBorder: UnderlineInputBorder(
-                              borderSide: BorderSide(
-                                color: AppTheme.primaryBlue,
-                                width: 2.h,
-                              ),
-                            ),
-                            isDense: true,
-                            contentPadding: EdgeInsets.symmetric(vertical: 8.h),
-                            filled: false,
-                          ),
-                          validator: (val) => Validators.email(val, l10n),
-                        ),
-                        SizedBox(height: 24.h),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(
-                              l10n.password.toUpperCase(),
-                              style: TextStyle(
-                                fontFamily: 'Poppins',
-                                fontSize: 10.sp,
-                                fontWeight: FontWeight.w900,
-                                color: Colors.grey.shade600,
-                                letterSpacing: 1.0,
-                              ),
-                            ),
-                            TextButton(
-                              onPressed: _onForgotPassword,
-                              style: TextButton.styleFrom(padding: EdgeInsets.zero),
-                              child: Text(
-                                l10n.forgotPassword,
+                          child: Row(
+                            children: [
+                              Text(
+                                '🇮🇳 +91',
                                 style: TextStyle(
                                   fontFamily: 'Poppins',
-                                  fontSize: 11.sp,
-                                  fontWeight: FontWeight.w700,
-                                  color: AppTheme.primaryBlue,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                        Text(
-                          '', // spacer, label handled in Row above
-                          style: TextStyle(
-                            fontFamily: 'Poppins',
-                            fontSize: 10.sp,
-                            fontWeight: FontWeight.w900,
-                            color: Colors.grey.shade600,
-                            letterSpacing: 1.0,
-                          ),
-                        ),
-                        TextFormField(
-                          controller: _passwordController,
-                          obscureText: true,
-                          style: TextStyle(
-                            fontWeight: FontWeight.w700,
-                            fontSize: 16.sp,
-                          ),
-                          decoration: InputDecoration(
-                            hintText: '••••••••',
-                            hintStyle: TextStyle(
-                              color: context.secondaryTextColor.withValues(
-                                alpha: 0.3,
-                              ),
-                              fontWeight: FontWeight.w500,
-                              fontSize: 13.sp,
-                            ),
-                            border: UnderlineInputBorder(
-                              borderSide: BorderSide(
-                                color: context.borderColor,
-                                width: 2.h,
-                              ),
-                            ),
-                            enabledBorder: UnderlineInputBorder(
-                              borderSide: BorderSide(
-                                color: context.borderColor,
-                                width: 2.h,
-                              ),
-                            ),
-                            focusedBorder: UnderlineInputBorder(
-                              borderSide: BorderSide(
-                                color: AppTheme.primaryBlue,
-                                width: 2.h,
-                              ),
-                            ),
-                            isDense: true,
-                            contentPadding: EdgeInsets.symmetric(vertical: 8.h),
-                            filled: false,
-                          ),
-                          validator: (val) =>
-                              Validators.required(val, l10n.password, l10n),
-                        ),
-                      ],
-
-                      SizedBox(height: 48.h),
-                      PrimaryButton(
-                        text: _isEmailLogin ? l10n.continueText : l10n.getOtp,
-                        isLoading: _isLoading,
-                        onPressed: _isEmailLogin ? _onEmailLogin : _onGetOtp,
-                      ),
-
-                      SizedBox(height: 16.h),
-                      Center(
-                        child: TextButton.icon(
-                          onPressed: () {
-                            setState(() {
-                              _isEmailLogin = !_isEmailLogin;
-                              _isLoading = false;
-                            });
-                          },
-                          icon: Icon(
-                            _isEmailLogin
-                                ? LucideIcons.phone
-                                : LucideIcons.mail,
-                            size: 14.w,
-                            color: context.secondaryTextColor,
-                          ),
-                          label: Text(
-                            _isEmailLogin ? l10n.usePhone : l10n.useEmail,
-                            style: TextStyle(
-                              fontWeight: FontWeight.w800,
-                              color: context.secondaryTextColor,
-                              fontSize: 12.sp,
-                            ),
-                          ),
-                        ),
-                      ),
-                      SizedBox(height: 16.h),
-                      Center(
-                        child: OutlinedButton.icon(
-                          onPressed: _isLoading ? null : _onGoogleSignIn,
-                          icon: Icon(
-                            Icons.g_mobiledata,
-                            size: 24.w,
-                            color: Colors.red,
-                          ),
-                          label: Text(
-                            'Sign in with Google',
-                            style: TextStyle(
-                              fontWeight: FontWeight.w800,
-                              color: context.primaryTextColor,
-                              fontSize: 12.sp,
-                            ),
-                          ),
-                          style: OutlinedButton.styleFrom(
-                            padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 12.h),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12.w),
-                            ),
-                            side: BorderSide(color: context.borderColor),
-                          ),
-                        ),
-                      ),
-                      SizedBox(height: 16.h),
-                      Center(
-                        child: Text.rich(
-                          TextSpan(
-                            text: '${l10n.agreementText}\n',
-                            style: TextStyle(
-                              fontFamily: 'Poppins',
-                              fontSize: 10.sp,
-                              color: context.secondaryTextColor,
-                              height: 1.5,
-                            ),
-                            children: [
-                              TextSpan(
-                                text: l10n.termsOfService,
-                                style: TextStyle(
-                                  color: context.primaryTextColor,
-                                  fontWeight: FontWeight.w800,
-                                  decoration: TextDecoration.underline,
-                                ),
-                              ),
-                              const TextSpan(text: ' & '),
-                              TextSpan(
-                                text: l10n.privacyPolicy,
-                                style: TextStyle(
-                                  color: context.primaryTextColor,
-                                  fontWeight: FontWeight.w800,
-                                  decoration: TextDecoration.underline,
+                                  fontSize: 14.sp,
+                                  fontWeight: FontWeight.w600,
+                                  color: AppTheme.textPrimary,
                                 ),
                               ),
                             ],
                           ),
-                          textAlign: TextAlign.center,
+                        ),
+                        Expanded(
+                          child: TextField(
+                            controller: _phoneController,
+                            keyboardType: TextInputType.phone,
+                            maxLength: 10,
+                            style: TextStyle(
+                              fontFamily: 'Poppins',
+                              fontSize: 15.sp,
+                              fontWeight: FontWeight.w500,
+                              color: AppTheme.textPrimary,
+                              letterSpacing: 0.8,
+                            ),
+                            decoration: InputDecoration(
+                              counterText: '',
+                              hintText: 'Enter 10-digit number',
+                              hintStyle: TextStyle(
+                                fontFamily: 'Poppins',
+                                fontSize: 13.5.sp,
+                                color: AppTheme.textSecondary
+                                    .withValues(alpha: 0.6),
+                                letterSpacing: 0,
+                              ),
+                              border: InputBorder.none,
+                              enabledBorder: InputBorder.none,
+                              focusedBorder: InputBorder.none,
+                              filled: false,
+                              contentPadding:
+                                  EdgeInsets.symmetric(horizontal: 14.w),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  SizedBox(height: 22.h),
+                  SizedBox(
+                    width: double.infinity,
+                    height: 52.h,
+                    child: ElevatedButton(
+                      onPressed: _isLoading ? null : _onGetOtp,
+                      child: _isLoading
+                          ? SizedBox(
+                              width: 20.w,
+                              height: 20.w,
+                              child: const CircularProgressIndicator(
+                                color: Colors.white,
+                                strokeWidth: 2,
+                              ),
+                            )
+                          : const Text('Send OTP'),
+                    ),
+                  ),
+                ] else ...[
+                  Text(
+                    'Email Address',
+                    style: TextStyle(
+                      fontFamily: 'Poppins',
+                      fontSize: 13.sp,
+                      fontWeight: FontWeight.w600,
+                      color: AppTheme.textPrimary,
+                    ),
+                  ),
+                  SizedBox(height: 8.h),
+                  TextField(
+                    controller: _emailController,
+                    keyboardType: TextInputType.emailAddress,
+                    decoration: const InputDecoration(
+                      hintText: 'you@example.com',
+                      prefixIcon: Icon(LucideIcons.mail, size: 18),
+                    ),
+                  ),
+                  SizedBox(height: 16.h),
+                  Text(
+                    'Password',
+                    style: TextStyle(
+                      fontFamily: 'Poppins',
+                      fontSize: 13.sp,
+                      fontWeight: FontWeight.w600,
+                      color: AppTheme.textPrimary,
+                    ),
+                  ),
+                  SizedBox(height: 8.h),
+                  TextField(
+                    controller: _passwordController,
+                    obscureText: true,
+                    decoration: const InputDecoration(
+                      hintText: 'Enter password',
+                      prefixIcon: Icon(LucideIcons.lock, size: 18),
+                    ),
+                  ),
+                  SizedBox(height: 22.h),
+                  SizedBox(
+                    width: double.infinity,
+                    height: 52.h,
+                    child: ElevatedButton(
+                      onPressed: _isLoading ? null : _onEmailLogin,
+                      child: _isLoading
+                          ? SizedBox(
+                              width: 20.w,
+                              height: 20.w,
+                              child: const CircularProgressIndicator(
+                                color: Colors.white,
+                                strokeWidth: 2,
+                              ),
+                            )
+                          : const Text('Sign In'),
+                    ),
+                  ),
+                ],
+
+                SizedBox(height: 24.h),
+                Row(
+                  children: [
+                    const Expanded(child: Divider(color: AppTheme.borderLight)),
+                    Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 12.w),
+                      child: Text(
+                        'or continue with',
+                        style: TextStyle(
+                          fontFamily: 'Poppins',
+                          fontSize: 12.sp,
+                          color: AppTheme.textSecondary,
                         ),
                       ),
-                    ],
+                    ),
+                    const Expanded(child: Divider(color: AppTheme.borderLight)),
+                  ],
+                ),
+                SizedBox(height: 18.h),
+
+                SizedBox(
+                  width: double.infinity,
+                  height: 48.h,
+                  child: OutlinedButton.icon(
+                    onPressed: _isLoading ? null : _onGoogleSignIn,
+                    icon: Icon(
+                      LucideIcons.globe,
+                      size: 18.w,
+                      color: AppTheme.primaryOrange,
+                    ),
+                    label: const Text('Continue with Google'),
                   ),
                 ),
-              ),
+                SizedBox(height: 12.h),
+                SizedBox(
+                  width: double.infinity,
+                  height: 48.h,
+                  child: OutlinedButton.icon(
+                    onPressed: _isLoading
+                        ? null
+                        : () => setState(() => _isEmailLogin = !_isEmailLogin),
+                    icon: Icon(
+                      _isEmailLogin ? LucideIcons.smartphone : LucideIcons.mail,
+                      size: 18.w,
+                      color: AppTheme.navyDark,
+                    ),
+                    label: Text(
+                      _isEmailLogin
+                          ? 'Continue with Mobile OTP'
+                          : 'Sign in with Email',
+                    ),
+                  ),
+                ),
+
+                SizedBox(height: 32.h),
+                Center(
+                  child: Text(
+                    'By continuing, you agree to our Terms of Service\nand Privacy Policy',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontFamily: 'Poppins',
+                      fontSize: 11.5.sp,
+                      color: AppTheme.textSecondary,
+                      height: 1.5,
+                    ),
+                  ),
+                ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
-    ),
-  );
-}
+    );
+  }
 }

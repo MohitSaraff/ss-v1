@@ -1,17 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:sampatti_bazar/core/theme/app_theme.dart';
 import 'package:sampatti_bazar/core/utils/currency_utils.dart';
+import 'package:sampatti_bazar/core/utils/responsive.dart';
+import 'package:sampatti_bazar/core/services/logger_service.dart';
 import 'package:sampatti_bazar/features/auth/data/user_repository.dart';
 import 'package:sampatti_bazar/features/properties/data/property_repository.dart';
-import 'package:sampatti_bazar/features/properties/domain/property_model.dart';
-import 'package:sampatti_bazar/core/services/logger_service.dart';
 import 'package:sampatti_bazar/l10n/app_localizations.dart';
-import 'package:sampatti_bazar/core/utils/responsive.dart';
-import 'package:liquid_pull_to_refresh/liquid_pull_to_refresh.dart';
+import 'package:sampatti_bazar/shared/widgets/figma_components.dart';
 
 class SavedPropertiesScreen extends ConsumerWidget {
   const SavedPropertiesScreen({super.key});
@@ -26,8 +24,15 @@ class SavedPropertiesScreen extends ConsumerWidget {
       data: (user) {
         if (user == null) {
           return Scaffold(
-            appBar: AppBar(title: Text(l10n.savedProperties)),
-            body: Center(child: Text(l10n.pleaseLoginToSeeSaved)),
+            backgroundColor: context.scaffoldColor,
+            body: Column(
+              children: [
+                FigmaWarmHeader(title: l10n.savedProperties),
+                Expanded(
+                  child: Center(child: Text(l10n.pleaseLoginToSeeSaved)),
+                ),
+              ],
+            ),
           );
         }
 
@@ -35,205 +40,130 @@ class SavedPropertiesScreen extends ConsumerWidget {
 
         return Scaffold(
           backgroundColor: context.scaffoldColor,
-          appBar: AppBar(
-            backgroundColor: context.scaffoldColor,
-            elevation: 0,
-            title: Text(
-              l10n.savedProperties,
-              style: TextStyle(
-                fontWeight: FontWeight.w900,
-                color: context.primaryTextColor,
-                fontSize: 24.sp,
+          body: Column(
+            children: [
+              FigmaWarmHeader(
+                title: l10n.savedProperties,
+                onBack: () => context.pop(),
               ),
-            ),
-          ),
-          body: savedAsync.when(
-            data: (properties) {
-              if (properties.isEmpty) {
-                return Center(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(
-                        LucideIcons.heart,
-                        size: 48.w,
-                        color: context.secondaryTextColor.withValues(
-                          alpha: 0.2,
+              Expanded(
+                child: savedAsync.when(
+                  data: (properties) {
+                    if (properties.isEmpty) {
+                      return Center(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Container(
+                              width: 72.w,
+                              height: 72.w,
+                              decoration: const BoxDecoration(
+                                color: AppTheme.softPeach,
+                                shape: BoxShape.circle,
+                              ),
+                              child: Icon(
+                                LucideIcons.heart,
+                                size: 32.w,
+                                color: AppTheme.primaryOrange,
+                              ),
+                            ),
+                            SizedBox(height: 16.h),
+                            Text(
+                              l10n.noSavedYet,
+                              style: TextStyle(
+                                fontFamily: 'Poppins',
+                                color: context.primaryTextColor,
+                                fontWeight: FontWeight.w600,
+                                fontSize: 15.sp,
+                              ),
+                            ),
+                            SizedBox(height: 6.h),
+                            Text(
+                              'Tap the heart icon on any property to save it here.',
+                              style: TextStyle(
+                                fontFamily: 'Poppins',
+                                color: context.secondaryTextColor,
+                                fontSize: 12.5.sp,
+                              ),
+                            ),
+                            SizedBox(height: 20.h),
+                            ElevatedButton(
+                              onPressed: () => context.go('/explore'),
+                              child: const Text('Explore Properties'),
+                            ),
+                          ],
                         ),
-                      ),
-                      SizedBox(height: 16.h),
-                      Text(
-                        l10n.noSavedYet,
-                        style: TextStyle(
-                          color: context.secondaryTextColor,
-                          fontWeight: FontWeight.bold,
-                          fontSize: 14.sp,
-                        ),
-                      ),
-                    ],
-                  ),
-                );
-              }
+                      );
+                    }
 
-              return LiquidPullToRefresh(
-                onRefresh: () async {
-                  ref.invalidate(savedPropertiesProvider(user.uid));
-                  await ref.read(savedPropertiesProvider(user.uid).future);
-                },
-                color: AppTheme.primaryBlue,
-                backgroundColor: context.scaffoldColor,
-                showChildOpacityTransition: false,
-                child: ListView.builder(
-                  padding: EdgeInsets.all(16.w),
-                  itemCount: properties.length,
-                  itemBuilder: (context, index) {
-                    final prop = properties[index];
-                    return _buildSavedCard(context, prop);
+                    return RefreshIndicator(
+                      color: AppTheme.primaryOrange,
+                      onRefresh: () async {
+                        ref.invalidate(savedPropertiesProvider(user.uid));
+                        await ref.read(savedPropertiesProvider(user.uid).future);
+                      },
+                      child: GridView.builder(
+                        padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 24.h),
+                        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 2,
+                          crossAxisSpacing: 12.w,
+                          mainAxisSpacing: 12.h,
+                          childAspectRatio: 0.72,
+                        ),
+                        itemCount: properties.length,
+                        itemBuilder: (context, index) {
+                          final prop = properties[index];
+                          return FigmaPropertyCard(
+                            imageUrl: prop.imageUrls.isNotEmpty
+                                ? prop.imageUrls.first
+                                : '',
+                            priceLabel: CurrencyUtils.formatPrice(
+                              prop.activeDiscountedPrice ?? prop.price,
+                            ),
+                            location: prop.areaName?.isNotEmpty == true
+                                ? '${prop.areaName}, ${prop.city}'
+                                : prop.location,
+                            bhkLabel: prop.bedrooms > 0
+                                ? '${prop.bedrooms} BHK'
+                                : prop.propertyType,
+                            areaLabel: '${prop.areaSqFt.toInt()} sq.ft.',
+                            isVerified: prop.isVerified || prop.isZeroBrokerage,
+                            isSaved: true,
+                            onTap: () =>
+                                context.push('/properties/detail/${prop.id}'),
+                            onSaveTap: () => ref
+                                .read(propertyRepositoryProvider)
+                                .toggleSaveProperty(user.uid, prop.id),
+                          );
+                        },
+                      ),
+                    );
+                  },
+                  loading: () => const Center(
+                    child: CircularProgressIndicator(
+                      color: AppTheme.primaryOrange,
+                    ),
+                  ),
+                  error: (e, st) {
+                    LoggerService.e(
+                      'Error loading saved properties',
+                      error: e,
+                      stack: st,
+                    );
+                    return Center(child: Text('Error: $e'));
                   },
                 ),
-              );
-            },
-            loading: () => const Center(child: CircularProgressIndicator()),
-            error: (e, st) {
-              LoggerService.e(
-                'Error loading saved properties',
-                error: e,
-                stack: st,
-              );
-              return Center(child: Text('Error: $e'));
-            },
+              ),
+            ],
           ),
         );
       },
-      loading: () => Scaffold(
-        backgroundColor: context.scaffoldColor,
-        body: const Center(child: CircularProgressIndicator()),
-      ),
-      error: (e, st) => Scaffold(
-        backgroundColor: context.scaffoldColor,
-        body: Center(child: Text('Error: $e')),
-      ),
-    );
-  }
-
-  Widget _buildSavedCard(BuildContext context, PropertyModel property) {
-    return GestureDetector(
-      onTap: () => context.push('/properties/detail/${property.id}'),
-      child: Container(
-        margin: EdgeInsets.only(bottom: 16.h),
-        padding: EdgeInsets.all(12.w),
-        decoration: BoxDecoration(
-          color: context.cardColor,
-          borderRadius: BorderRadius.circular(16.w),
-          border: Border.all(color: context.borderColor),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.04),
-              blurRadius: 10,
-              offset: const Offset(0, 4),
-            ),
-          ],
-        ),
-        child: Row(
-          children: [
-            // Image
-            Container(
-              width: 100.w,
-              height: 100.h,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(12.w),
-                image: DecorationImage(
-                  image: CachedNetworkImageProvider(
-                    property.imageUrls.isNotEmpty
-                        ? property.imageUrls.first
-                        : 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=300&q=80',
-                  ),
-                  fit: BoxFit.cover,
-                ),
-              ),
-            ),
-            SizedBox(width: 16.w),
-            // Details
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    property.title,
-                    style: TextStyle(
-                      fontWeight: FontWeight.w900,
-                      fontSize: 16.sp,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  SizedBox(height: 4.h),
-                  Row(
-                    children: [
-                      Icon(
-                        LucideIcons.mapPin,
-                        size: 12.w,
-                        color: AppTheme.primaryBlue,
-                      ),
-                      SizedBox(width: 6.w),
-                      Text(
-                        property.city,
-                        style: TextStyle(
-                          color: context.secondaryTextColor,
-                          fontSize: 12.sp,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ],
-                  ),
-                  SizedBox(height: 8.h),
-                  Text(
-                    CurrencyUtils.formatPrice(property.price),
-                    style: TextStyle(
-                      color: Theme.of(context).colorScheme.primary,
-                      fontSize: 18.sp,
-                      fontWeight: FontWeight.w900,
-                    ),
-                  ),
-                  SizedBox(height: 4.h),
-                  Row(
-                    children: [
-                      _buildSpecSmall(
-                        context,
-                        LucideIcons.bed,
-                        '${property.bedrooms}',
-                      ),
-                      SizedBox(width: 12.w),
-                      _buildSpecSmall(
-                        context,
-                        LucideIcons.bath,
-                        '${property.bathrooms}',
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-          ],
+      loading: () => const Scaffold(
+        body: Center(
+          child: CircularProgressIndicator(color: AppTheme.primaryOrange),
         ),
       ),
-    );
-  }
-
-  Widget _buildSpecSmall(BuildContext context, IconData icon, String value) {
-    return Row(
-      children: [
-        Icon(icon, size: 14.w, color: context.secondaryTextColor),
-        SizedBox(width: 4.w),
-        Text(
-          value,
-          style: TextStyle(
-            fontSize: 12.sp,
-            fontWeight: FontWeight.bold,
-            color: context.secondaryTextColor,
-          ),
-        ),
-      ],
+      error: (e, _) => Scaffold(body: Center(child: Text('Error: $e'))),
     );
   }
 }
