@@ -73,19 +73,19 @@ class _ServicesHubScreenState extends State<ServicesHubScreen> {
       title: 'Interior Solutions',
       subtitle: 'Modular kitchens, wardrobes & full home interiors',
       icon: LucideIcons.sofa,
-      route: '/services/other?category=Interior',
+      route: '/services/construction?service=Interiors',
     ),
     _ServiceItem(
       title: 'Plumbing Services',
       subtitle: 'Leak repairs, bathroom fittings & pipeline work',
       icon: LucideIcons.droplets,
-      route: '/services/maintenance',
+      route: '/services/other?category=Plumbing%20services',
     ),
     _ServiceItem(
       title: 'Electrical Services',
       subtitle: 'Wiring, inverter setup & smart home switches',
       icon: LucideIcons.zap,
-      route: '/services/maintenance',
+      route: '/services/other?category=Electrical%20fitting%20%26%20services',
     ),
     _ServiceItem(
       title: 'Track My Bookings',
