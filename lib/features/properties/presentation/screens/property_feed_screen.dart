@@ -672,6 +672,18 @@ class _PropertyFeedScreenState extends ConsumerState<PropertyFeedScreen> {
               ),
               data: (allProps) {
                 final filtered = _applyFilters(allProps);
+                // No grid to scroll (nothing matched, or map view): keep
+                // widening the window so older matches are not missed.
+                final limit = ref.watch(propertyFeedLimitProvider);
+                if ((filtered.isEmpty || _isMapView) &&
+                    allProps.length >= limit &&
+                    limit < PropertyFeedLimit.maxAutoLoad) {
+                  WidgetsBinding.instance.addPostFrameCallback((_) {
+                    if (mounted) {
+                      ref.read(propertyFeedLimitProvider.notifier).loadMore();
+                    }
+                  });
+                }
 
                 if (_isMapView) {
                   return PropertyMapView(properties: filtered);

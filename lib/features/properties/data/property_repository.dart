@@ -13,6 +13,9 @@ final propertyRepositoryProvider = Provider<PropertyRepository>((ref) {
 class PropertyFeedLimit extends Notifier<int> {
   static const int pageSize = 60;
 
+  /// Ceiling for loading without a user scroll (empty filter result, map).
+  static const int maxAutoLoad = 600;
+
   @override
   int build() => pageSize;
 
