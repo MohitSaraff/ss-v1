@@ -18,6 +18,10 @@ class UserModel {
   final int? cibilScore;
   final String? profileImageUrl;
 
+  /// When true the phone number is kept out of the public profile document
+  /// and other users are offered chat instead of a call.
+  final bool maskPhone;
+
   UserModel({
     required this.uid,
     required this.phoneNumber,
@@ -33,6 +37,7 @@ class UserModel {
     this.preApprovalAmount,
     this.cibilScore,
     this.profileImageUrl,
+    this.maskPhone = true,
   });
 
   Map<String, dynamic> toMap() {
@@ -51,6 +56,7 @@ class UserModel {
       'preApprovalAmount': preApprovalAmount,
       'cibilScore': cibilScore,
       'profileImageUrl': profileImageUrl,
+      'maskPhone': maskPhone,
     };
   }
 
@@ -72,6 +78,7 @@ class UserModel {
       preApprovalAmount: (map['preApprovalAmount'] as num?)?.toDouble(),
       cibilScore: map['cibilScore'] as int?,
       profileImageUrl: map['profileImageUrl'],
+      maskPhone: map['maskPhone'] as bool? ?? true,
     );
   }
 
@@ -90,6 +97,7 @@ class UserModel {
     double? preApprovalAmount,
     int? cibilScore,
     String? profileImageUrl,
+    bool? maskPhone,
   }) {
     return UserModel(
       uid: uid ?? this.uid,
@@ -106,6 +114,11 @@ class UserModel {
       preApprovalAmount: preApprovalAmount ?? this.preApprovalAmount,
       cibilScore: cibilScore ?? this.cibilScore,
       profileImageUrl: profileImageUrl ?? this.profileImageUrl,
+      maskPhone: maskPhone ?? this.maskPhone,
     );
   }
+
+  /// Number other users may dial, or null when it is hidden or missing.
+  String? get callablePhone =>
+      (!maskPhone && phoneNumber.trim().isNotEmpty) ? phoneNumber.trim() : null;
 }

@@ -24,7 +24,25 @@ class _AppSettingsScreenState extends ConsumerState<AppSettingsScreen> {
   bool _bookingUpdates = true;
   bool _offersPromos = false;
   bool _whatsappUpdates = true;
-  bool _maskPhone = true;
+  bool? _maskPhoneOverride;
+
+  Future<void> _setMaskPhone(bool value) async {
+    final user = ref.read(currentUserDataProvider).value;
+    if (user == null) return;
+    setState(() => _maskPhoneOverride = value);
+    try {
+      await ref
+          .read(userRepositoryProvider)
+          .saveUser(user.copyWith(maskPhone: value));
+      ref.invalidate(currentUserDataProvider);
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _maskPhoneOverride = !value);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Could not update privacy setting')),
+      );
+    }
+  }
   bool _showProfile = false;
 
   @override
@@ -223,8 +241,8 @@ class _AppSettingsScreenState extends ConsumerState<AppSettingsScreen> {
                   _switchRow(
                     context,
                     'Mask my phone number',
-                    _maskPhone,
-                    (v) => setState(() => _maskPhone = v),
+                    _maskPhoneOverride ?? user?.maskPhone ?? true,
+                    _setMaskPhone,
                   ),
                   _switchRow(
                     context,
@@ -342,18 +360,12 @@ class _AppSettingsScreenState extends ConsumerState<AppSettingsScreen> {
                           confirmText: 'Delete',
                           onConfirm: () async {
                             try {
-                              final currentUser =
-                                  FirebaseAuth.instance.currentUser;
                               await ref
                                   .read(userRepositoryProvider)
                                   .clearCache();
-                              if (currentUser != null) {
-                                await currentUser.delete();
-                              } else {
-                                await ref
-                                    .read(authRepositoryProvider)
-                                    .signOut();
-                              }
+                              await ref
+                                  .read(authRepositoryProvider)
+                                  .deleteAccount();
                               if (context.mounted) context.go('/login');
                             } on FirebaseAuthException catch (e) {
                               if (!context.mounted) return;

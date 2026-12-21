@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -30,13 +31,27 @@ class UserRepository {
   final FirebaseStorage _storage;
   static const String _userCacheKey = 'cached_user_profile';
 
-  UserRepository(this._firestore, this._storage);
+  UserRepository(
+    this._firestore,
+    this._storage, {
+    String? Function()? currentUid,
+  }) : _currentUid =
+            currentUid ?? (() => FirebaseAuth.instance.currentUser?.uid);
+
+  final String? Function() _currentUid;
+
+  /// Owner-only document holding the phone number while it is masked.
+  DocumentReference<Map<String, dynamic>> _privateContact(String uid) =>
+      _firestore.collection('users').doc(uid).collection('private').doc('contact');
 
   Future<String> uploadProfileImage(File imageFile, String uid) async {
     debugPrint('📤 [UserRepository] Uploading profile image for UID: $uid');
     try {
       final ref = _storage.ref().child('users/$uid/profile_pic.jpg');
-      final uploadTask = await ref.putFile(imageFile);
+      final uploadTask = await ref.putFile(
+        imageFile,
+        SettableMetadata(contentType: 'image/jpeg'),
+      );
       final url = await uploadTask.ref.getDownloadURL();
       debugPrint('✅ [UserRepository] Profile image uploaded: $url');
       return url;
@@ -50,7 +65,20 @@ class UserRepository {
     debugPrint('💾 [UserRepository] Saving user profile for UID: ${user.uid}');
     try {
       // Save to Firestore
-      await _firestore.collection('users').doc(user.uid).set(user.toMap(), SetOptions(merge: true));
+      final publicData = user.toMap();
+      final batch = _firestore.batch();
+      if (user.maskPhone) {
+        publicData['phoneNumber'] = '';
+        batch.set(_privateContact(user.uid), {'phoneNumber': user.phoneNumber});
+      } else {
+        batch.delete(_privateContact(user.uid));
+      }
+      batch.set(
+        _firestore.collection('users').doc(user.uid),
+        publicData,
+        SetOptions(merge: true),
+      );
+      await batch.commit();
       
       // Cache locally
       final prefs = await SharedPreferences.getInstance();
@@ -69,11 +97,22 @@ class UserRepository {
       // Try local cache first if we want extreme speed, but generally we fetch once per session or on splash
       final doc = await _firestore.collection('users').doc(uid).get();
       if (doc.exists) {
-        final user = UserModel.fromMap(doc.data()!);
-        
-        // Update cache
-        final prefs = await SharedPreferences.getInstance();
-        await prefs.setString(_userCacheKey, jsonEncode(user.toMap()));
+        var user = UserModel.fromMap(doc.data()!);
+        final isSelf = uid == _currentUid();
+
+        if (isSelf) {
+          // The owner sees their own number even while it is masked.
+          if (user.phoneNumber.isEmpty) {
+            final contact = await _privateContact(uid).get();
+            final phone = contact.data()?['phoneNumber'] as String?;
+            if (phone != null && phone.isNotEmpty) {
+              user = user.copyWith(phoneNumber: phone);
+            }
+          }
+          // Only the signed-in user's own profile belongs in the cache.
+          final prefs = await SharedPreferences.getInstance();
+          await prefs.setString(_userCacheKey, jsonEncode(user.toMap()));
+        }
         
         debugPrint('✅ [UserRepository] Profile found and cached for UID: $uid');
         return user;

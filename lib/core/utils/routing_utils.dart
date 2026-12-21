@@ -1,30 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:sampatti_bazar/core/utils/user_role.dart';
 
 class RoutingUtils {
   /// Map a user role to its corresponding application route.
   static String getRouteByRole(String? role) {
-    if (role == null) return '/home';
-    
-    switch (role.toLowerCase()) {
-      case 'builder / agent':
-      case 'builderAgent':
+    switch (UserRole.normalize(role)) {
+      case UserRole.builderAgent:
         return '/provider/builder';
-      case 'construction partner':
-      case 'constructionPartner':
+      case UserRole.constructionPartner:
         return '/provider/construction';
-      case 'legal advisor':
-      case 'legalAdvisor':
+      case UserRole.legalAdvisor:
         return '/provider/legal';
-      case 'material vendor':
-      case 'materialVendor':
+      case UserRole.materialVendor:
         return '/provider/marketplace';
-      case 'loan / emi expert':
-      case 'loanexpert':
-      case 'loanExpert':
+      case UserRole.loanExpert:
         return '/provider/finance';
-      case 'packersmovers':
-      case 'packersMovers':
+      case UserRole.packersMovers:
         return '/provider/movers';
       default:
         return '/home';
@@ -33,7 +25,6 @@ class RoutingUtils {
 
   /// Perform navigation based on the user's role.
   static void navigateByRole(BuildContext context, String? role) {
-    final route = getRouteByRole(role);
-    context.go(route);
+    context.go(getRouteByRole(role));
   }
 }

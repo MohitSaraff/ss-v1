@@ -49,7 +49,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           phoneNumber: '+91$phone',
           verificationCompleted: (credential) async {
             if (!mounted) return;
-            await FirebaseAuth.instance.signInWithCredential(credential);
+            await ref
+                .read(authRepositoryProvider)
+                .signInWithCredential(credential);
             if (!mounted) return;
             setState(() => _isLoading = false);
             final user = ref.read(authRepositoryProvider).currentUser;

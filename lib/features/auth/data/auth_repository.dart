@@ -91,6 +91,22 @@ class AuthRepository {
     }
   }
 
+  Future<UserCredential> signInWithCredential(AuthCredential credential) {
+    return _auth.signInWithCredential(credential);
+  }
+
+  /// Deletes the Firebase Auth account, or signs out if none is active.
+  /// Throws [FirebaseAuthException] (`requires-recent-login`) when the session
+  /// is too old.
+  Future<void> deleteAccount() async {
+    final user = _auth.currentUser;
+    if (user != null) {
+      await user.delete();
+    } else {
+      await signOut();
+    }
+  }
+
   Future<void> signOut() async {
     LoggerService.w('Auth: Signing out');
     await _auth.signOut();

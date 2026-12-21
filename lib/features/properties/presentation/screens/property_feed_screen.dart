@@ -20,6 +20,7 @@ class PropertyFeedScreen extends ConsumerStatefulWidget {
 
 class _PropertyFeedScreenState extends ConsumerState<PropertyFeedScreen> {
   final TextEditingController _searchController = TextEditingController();
+  final ScrollController _gridController = ScrollController();
   String _searchQuery = '';
   String _selectedCategory = 'Buy';
   String _selectedSort = 'Relevance';
@@ -44,7 +45,26 @@ class _PropertyFeedScreenState extends ConsumerState<PropertyFeedScreen> {
   ];
 
   @override
+  void initState() {
+    super.initState();
+    _gridController.addListener(_onGridScroll);
+  }
+
+  // Subscribes to the next page once the user nears the end of a full page.
+  void _onGridScroll() {
+    if (!_gridController.hasClients) return;
+    final position = _gridController.position;
+    if (position.pixels < position.maxScrollExtent - 400) return;
+    final loaded = ref.read(propertiesStreamProvider).value?.length ?? 0;
+    final limit = ref.read(propertyFeedLimitProvider);
+    if (loaded >= limit) {
+      ref.read(propertyFeedLimitProvider.notifier).loadMore();
+    }
+  }
+
+  @override
   void dispose() {
+    _gridController.dispose();
     _searchController.dispose();
     super.dispose();
   }
@@ -637,6 +657,7 @@ class _PropertyFeedScreenState extends ConsumerState<PropertyFeedScreen> {
           // Results / Map
           Expanded(
             child: propertiesAsync.when(
+              skipLoadingOnReload: true,
               loading: () => const Center(
                 child: CircularProgressIndicator(color: AppTheme.primaryOrange),
               ),
@@ -722,6 +743,7 @@ class _PropertyFeedScreenState extends ConsumerState<PropertyFeedScreen> {
                               ),
                             )
                           : GridView.builder(
+                              controller: _gridController,
                               padding: EdgeInsets.fromLTRB(
                                 16.w,
                                 0,
