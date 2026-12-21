@@ -1,3 +1,7 @@
+import 'package:sampatti_bazar/core/utils/routing_utils.dart';
+import 'package:sampatti_bazar/features/auth/data/auth_repository.dart';
+import 'package:sampatti_bazar/features/auth/presentation/screens/provider_pending_screen.dart';
+import 'package:sampatti_bazar/features/auth/presentation/screens/verify_email_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:firebase_analytics/firebase_analytics.dart';
@@ -55,9 +59,12 @@ final goRouter = GoRouter(
   navigatorKey: _rootNavigatorKey,
   initialLocation: '/',
   refreshListenable:
-      StreamRefreshListenable(FirebaseAuth.instance.authStateChanges()),
+      StreamRefreshListenable(FirebaseAuth.instance.userChanges()),
   redirect: (context, state) => authRedirect(
     signedIn: FirebaseAuth.instance.currentUser != null,
+    needsEmailVerification: AuthRepository.userNeedsEmailVerification(
+      FirebaseAuth.instance.currentUser,
+    ),
     location: state.matchedLocation,
   ),
   observers: [
@@ -75,6 +82,14 @@ final goRouter = GoRouter(
     GoRoute(
       path: '/onboarding',
       builder: (context, state) => const OnboardingScreen(),
+    ),
+    GoRoute(
+      path: verifyEmailRoute,
+      builder: (context, state) => const VerifyEmailScreen(),
+    ),
+    GoRoute(
+      path: RoutingUtils.providerPendingRoute,
+      builder: (context, state) => const ProviderPendingScreen(),
     ),
     GoRoute(
       path: '/login',

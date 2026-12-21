@@ -147,7 +147,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           );
           await userRepo.saveUser(userModel);
           await LoggerService.setUserId(user.uid);
-          if (mounted) RoutingUtils.navigateByRole(context, userModel.role);
+          if (mounted) RoutingUtils.navigateByRole(context, userModel);
         } else {
           if (mounted) {
             showDialog(

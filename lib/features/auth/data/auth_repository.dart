@@ -84,11 +84,40 @@ class AuthRepository {
     try {
       final cred = await _auth.createUserWithEmailAndPassword(email: email, password: password);
       LoggerService.i('Auth: Creation success. UID: ${cred.user?.uid}');
+      await sendEmailVerification();
       return cred;
     } catch (e, st) {
       LoggerService.e('Auth: Creation error', error: e, stack: st);
       rethrow;
     }
+  }
+
+  /// True for password accounts whose email is not yet verified. Google
+  /// emails arrive verified and phone accounts have none.
+  bool get needsEmailVerification => userNeedsEmailVerification(_auth.currentUser);
+
+  static bool userNeedsEmailVerification(User? user) =>
+      user != null &&
+      !user.emailVerified &&
+      user.providerData.any((p) => p.providerId == 'password');
+
+  /// Best effort: the verify screen offers a resend.
+  Future<void> sendEmailVerification() async {
+    try {
+      await _auth.currentUser?.sendEmailVerification();
+    } catch (e, st) {
+      LoggerService.e('Auth: Verification email error', error: e, stack: st);
+    }
+  }
+
+  /// Re-reads the account and returns whether its email is now verified.
+  /// The ID token is refreshed so security rules see the verified claim.
+  Future<bool> refreshEmailVerified() async {
+    await _auth.currentUser?.reload();
+    final user = _auth.currentUser;
+    if (user == null || !user.emailVerified) return false;
+    await user.getIdToken(true);
+    return true;
   }
 
   Future<UserCredential> signInWithCredential(AuthCredential credential) {

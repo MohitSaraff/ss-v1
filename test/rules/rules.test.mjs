@@ -32,12 +32,14 @@ beforeEach(async () => {
     await setDoc(doc(admin, 'users/owner'), { uid: 'owner', role: 'consumerBuyer', phoneNumber: '', trustScore: 4, ratingCount: 1 });
     await setDoc(doc(admin, 'users/owner/private/contact'), { phoneNumber: '+919999999999' });
     await setDoc(doc(admin, 'users/buyer'), { uid: 'buyer', role: 'Consumer / Buyer' });
-    await setDoc(doc(admin, 'users/lawyer'), { uid: 'lawyer', role: 'legalAdvisor' });
+    await setDoc(doc(admin, 'users/lawyer'), { uid: 'lawyer', role: 'legalAdvisor', providerApproved: true });
+    await setDoc(doc(admin, 'users/newlawyer'), { uid: 'newlawyer', role: 'legalAdvisor' });
     await setDoc(doc(admin, 'properties/p1'), { ownerId: 'owner', title: 'Home', isVerified: false });
     await setDoc(doc(admin, 'chats/c1'), { memberIds: ['owner', 'buyer'] });
     await setDoc(doc(admin, 'chats/c1/messages/m1'), { senderId: 'owner', text: 'hi', isSeen: false });
     await setDoc(doc(admin, 'bookings/b1'), { buyerId: 'buyer', ownerId: 'owner', status: 'pending' });
     await setDoc(doc(admin, 'service_requests/s1'), { userId: 'buyer', category: 'legal', status: 'pending' });
+    await setDoc(doc(admin, 'service_requests/a1'), { userId: 'owner', category: 'RentAgreement', tenantEmail: 't@example.com', tenantId: 'buyer' });
     await setDoc(doc(admin, 'documents/d1'), { userId: 'buyer', name: 'PAN' });
   });
 });
@@ -130,6 +132,25 @@ test('service requests: requester and providers only', async () => {
   await assertSucceeds(updateDoc(doc(db('lawyer'), 'service_requests/s1'), { status: 'accepted' }));
   await assertFails(updateDoc(doc(db('lawyer'), 'service_requests/s1'), { userId: 'lawyer' }));
   await assertFails(setDoc(doc(db('owner'), 'service_requests/s2'), { userId: 'buyer' }));
+});
+
+test('providers need admin approval', async () => {
+  const pending = db('newlawyer');
+  await assertFails(getDocs(query(collection(pending, 'service_requests'), where('category', '==', 'legal'))));
+  await assertFails(updateDoc(doc(pending, 'service_requests/s1'), { status: 'accepted' }));
+  await assertFails(updateDoc(doc(pending, 'users/newlawyer'), { providerApproved: true }));
+  await assertFails(setDoc(doc(db('fresh'), 'users/fresh'), { uid: 'fresh', role: 'legalAdvisor', providerApproved: true }));
+  await assertSucceeds(setDoc(doc(db('fresh'), 'users/fresh'), { uid: 'fresh', role: 'legalAdvisor' }));
+  await assertSucceeds(updateDoc(doc(db('lawyer'), 'users/lawyer'), { name: 'A' }));
+  await assertFails(updateDoc(doc(db('lawyer'), 'users/lawyer'), { role: 'loanExpert' }));
+});
+
+test('tenant agreements need a verified sign-in email', async () => {
+  const as = (uid, token) => env.authenticatedContext(uid, token).firestore();
+  await assertSucceeds(getDoc(doc(as('tenant', { email: 't@example.com', email_verified: true }), 'service_requests/a1')));
+  await assertFails(getDoc(doc(as('tenant', { email: 't@example.com', email_verified: false }), 'service_requests/a1')));
+  // tenantId comes from a user-editable profile email, so it grants nothing.
+  await assertFails(getDoc(doc(db('buyer'), 'service_requests/a1')));
 });
 
 test('document vault is private', async () => {

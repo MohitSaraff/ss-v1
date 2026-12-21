@@ -22,6 +22,10 @@ class UserModel {
   /// and other users are offered chat instead of a call.
   final bool maskPhone;
 
+  /// Set by an admin (Firebase console). Provider roles only get provider
+  /// access once this is true.
+  final bool providerApproved;
+
   UserModel({
     required this.uid,
     required this.phoneNumber,
@@ -38,6 +42,7 @@ class UserModel {
     this.cibilScore,
     this.profileImageUrl,
     this.maskPhone = true,
+    this.providerApproved = false,
   });
 
   Map<String, dynamic> toMap() {
@@ -57,6 +62,7 @@ class UserModel {
       'cibilScore': cibilScore,
       'profileImageUrl': profileImageUrl,
       'maskPhone': maskPhone,
+      'providerApproved': providerApproved,
     };
   }
 
@@ -79,6 +85,7 @@ class UserModel {
       cibilScore: map['cibilScore'] as int?,
       profileImageUrl: map['profileImageUrl'],
       maskPhone: map['maskPhone'] as bool? ?? true,
+      providerApproved: map['providerApproved'] as bool? ?? false,
     );
   }
 
@@ -98,6 +105,7 @@ class UserModel {
     int? cibilScore,
     String? profileImageUrl,
     bool? maskPhone,
+    bool? providerApproved,
   }) {
     return UserModel(
       uid: uid ?? this.uid,
@@ -115,6 +123,7 @@ class UserModel {
       cibilScore: cibilScore ?? this.cibilScore,
       profileImageUrl: profileImageUrl ?? this.profileImageUrl,
       maskPhone: maskPhone ?? this.maskPhone,
+      providerApproved: providerApproved ?? this.providerApproved,
     );
   }
 

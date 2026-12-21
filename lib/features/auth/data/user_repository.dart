@@ -65,7 +65,8 @@ class UserRepository {
     debugPrint('💾 [UserRepository] Saving user profile for UID: ${user.uid}');
     try {
       // Save to Firestore
-      final publicData = user.toMap();
+      // Approval is admin-owned; the client never writes it.
+      final publicData = user.toMap()..remove('providerApproved');
       final batch = _firestore.batch();
       if (user.maskPhone) {
         publicData['phoneNumber'] = '';

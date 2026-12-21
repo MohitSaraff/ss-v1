@@ -5,17 +5,27 @@ import 'package:flutter/foundation.dart';
 /// Routes reachable without a session.
 const Set<String> publicRoutes = {'/', '/welcome', '/login', '/otp'};
 
+const String verifyEmailRoute = '/verify-email';
+
 /// Returns where to send the user, or null to allow [location].
 ///
 /// Signed-out users are sent to `/login` for anything outside [publicRoutes].
-/// The splash screen (`/`) decides where signed-in users land, so they are
-/// never redirected here.
-String? authRedirect({required bool signedIn, required String location}) {
-  if (signedIn || publicRoutes.contains(location)) return null;
-  return '/login';
+/// Password accounts with an unverified email are held on [verifyEmailRoute].
+/// The splash screen (`/`) decides where other signed-in users land.
+String? authRedirect({
+  required bool signedIn,
+  required String location,
+  bool needsEmailVerification = false,
+}) {
+  if (publicRoutes.contains(location)) return null;
+  if (!signedIn) return '/login';
+  if (needsEmailVerification && location != verifyEmailRoute) {
+    return verifyEmailRoute;
+  }
+  return null;
 }
 
-/// Re-runs the router redirect whenever [stream] emits (sign-in / sign-out).
+/// Re-runs the router redirect whenever [stream] emits (sign-in, sign-out, email verified).
 class StreamRefreshListenable extends ChangeNotifier {
   StreamRefreshListenable(Stream<dynamic> stream) {
     _subscription = stream.listen((_) => notifyListeners());

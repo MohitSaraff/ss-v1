@@ -15,11 +15,13 @@ service cloud.firestore {
       return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
     }
 
-    // Service providers are every onboarding role except the consumer one.
+    // Service providers are every onboarding role except the consumer one,
+    // once an admin has set providerApproved on their profile.
     // Older profiles stored the localized label instead of the stable key.
     function isProvider() {
       return signedIn()
         && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && userDoc().get('providerApproved', false) == true
         && !(userDoc().get('role', 'consumerBuyer')
              in ['consumerBuyer', 'Consumer / Buyer', 'उपभोक्ता / खरीदार', '']);
     }
@@ -27,6 +29,12 @@ service cloud.firestore {
     // Profiles created by the app store an explicit null until first rated.
     function currentRatingCount() {
       return resource.data.get('ratingCount', 0) == null ? 0 : resource.data.get('ratingCount', 0);
+    }
+
+    function hasVerifiedEmail(email) {
+      return request.auth.token.email != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email == email;
     }
 
     function changedKeys() {
@@ -37,11 +45,15 @@ service cloud.firestore {
     match /users/{uid} {
       // Profiles are shown to counterparties (owner card, chat, tracking).
       allow read: if signedIn();
-      allow create: if isUser(uid);
+      allow create: if isUser(uid)
+        && request.resource.data.get('providerApproved', false) != true;
       allow delete: if isUser(uid);
       // Owners may not rate themselves; other users may only submit a rating.
       allow update: if
-        (isUser(uid) && !changedKeys().hasAny(['trustScore', 'ratingCount', 'totalDeals', 'uid']))
+        (isUser(uid)
+            && !changedKeys().hasAny(['trustScore', 'ratingCount', 'totalDeals', 'uid', 'providerApproved'])
+            // An approval covers the role it was granted for.
+            && (resource.data.get('providerApproved', false) != true || !changedKeys().hasAny(['role'])))
         || (signedIn() && request.auth.uid != uid
             && changedKeys().hasOnly(['trustScore', 'ratingCount', 'totalDeals'])
             && request.resource.data.ratingCount == currentRatingCount() + 1
@@ -138,18 +150,14 @@ service cloud.firestore {
     match /service_requests/{requestId} {
       allow read: if signedIn()
         && (resource.data.userId == request.auth.uid
-            || resource.data.get('tenantId', '') == request.auth.uid
             || resource.data.get('targetProviderId', '') == request.auth.uid
-            || (request.auth.token.email != null
-                && resource.data.get('tenantEmail', '') == request.auth.token.email)
+            || hasVerifiedEmail(resource.data.get('tenantEmail', ''))
             || isProvider());
       allow create: if signedIn() && request.resource.data.userId == request.auth.uid;
       allow update: if signedIn()
         && request.resource.data.userId == resource.data.userId
         && (resource.data.userId == request.auth.uid
-            || resource.data.get('tenantId', '') == request.auth.uid
-            || (request.auth.token.email != null
-                && resource.data.get('tenantEmail', '') == request.auth.token.email)
+            || hasVerifiedEmail(resource.data.get('tenantEmail', ''))
             || isProvider());
       allow delete: if signedIn() && resource.data.userId == request.auth.uid;
     }

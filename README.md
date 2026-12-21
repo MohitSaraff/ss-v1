@@ -185,6 +185,20 @@ Notes on the rules:
 - Service-request attachments now upload to `service_requests/{kind}/{uid}/` and
   chat photos to `chat_media/{chatId}/`.
 
+### Approving service providers
+
+A user who picks a partner role (builder, legal advisor, loan expert, etc.) sees an
+"Approval pending" screen and has no access to customer service requests until an
+admin approves them. To approve, open the user's document in `users/{uid}` in the
+Firebase console and set `providerApproved` to `true` (boolean). The app cannot
+write this field. Existing provider accounts need this once after the rules are deployed.
+
+### Email verification
+
+Email/password accounts must verify their email before using the app. Rent
+agreements are shared with a tenant only when the tenant signs in with the
+verified email the agreement was sent to (Google or email/password).
+
 ### Tests
 
 ```bash

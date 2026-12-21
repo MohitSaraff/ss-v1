@@ -19,4 +19,16 @@ void main() {
       expect(authRedirect(signedIn: true, location: route), isNull);
     }
   });
+
+  test('unverified password accounts are held on the verify screen', () {
+    String? go(String location) => authRedirect(
+          signedIn: true,
+          needsEmailVerification: true,
+          location: location,
+        );
+    expect(go('/home'), verifyEmailRoute);
+    expect(go('/onboarding'), verifyEmailRoute);
+    expect(go(verifyEmailRoute), isNull);
+    expect(go('/login'), isNull);
+  });
 }

@@ -27,7 +27,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
 
     if (cachedUser != null) {
       if (!mounted) return;
-      RoutingUtils.navigateByRole(context, cachedUser.role);
+      RoutingUtils.navigateByRole(context, cachedUser);
       return;
     }
 
@@ -44,7 +44,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
         if (profile == null) {
           context.go('/onboarding');
         } else {
-          RoutingUtils.navigateByRole(context, profile.role);
+          RoutingUtils.navigateByRole(context, profile);
         }
       } catch (e) {
         if (!mounted) return;

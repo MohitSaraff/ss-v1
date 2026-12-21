@@ -58,10 +58,10 @@ final userServiceRequestsProvider = StreamProvider.family<List<ServiceRequestMod
 
 final userAllServicesProvider = StreamProvider.family<List<ServiceRequestModel>, ({String userId, String? email})>((ref, arg) {
   LoggerService.i('ServiceStream: Listening to all services for user ${arg.userId}');
-  // Tenant invitations are matched on the sign-in email, which is what the
-  // security rules can check. The profile email is user-entered and would get
-  // the whole query rejected for phone-only accounts.
-  final authEmail = ref.watch(authStateProvider).value?.email;
+  // Tenant invitations are matched on the verified sign-in email, which is
+  // what the security rules check. Anything else gets the whole query rejected.
+  final authUser = ref.watch(authStateProvider).value;
+  final authEmail = (authUser?.emailVerified ?? false) ? authUser?.email : null;
   return ref.watch(serviceRequestRepositoryProvider).streamUserAndTenantRequests(arg.userId, authEmail);
 });
 
@@ -196,19 +196,17 @@ class ServiceRequestRepository {
   }
 
   Stream<List<ServiceRequestModel>> streamUserAndTenantRequests(String userId, String? email) {
-    // tenantId is set when the tenant already had an account at creation;
-    // tenantEmail covers invitations sent before they signed up.
-    final filters = [
-      Filter('userId', isEqualTo: userId),
-      Filter('tenantId', isEqualTo: userId),
-      if (email != null && email.isNotEmpty)
-        Filter('tenantEmail', isEqualTo: email),
-    ];
-    final Query query = _firestore.collection('service_requests').where(
-          filters.length == 3
-              ? Filter.or(filters[0], filters[1], filters[2])
-              : Filter.or(filters[0], filters[1]),
-        );
+    Query query = _firestore.collection('service_requests');
+    if (email != null && email.isNotEmpty) {
+      query = query.where(
+        Filter.or(
+          Filter('userId', isEqualTo: userId),
+          Filter('tenantEmail', isEqualTo: email),
+        ),
+      );
+    } else {
+      query = query.where('userId', isEqualTo: userId);
+    }
 
     return query.snapshots().map((snapshot) {
       final docs = snapshot.docs

@@ -62,7 +62,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               if (profile == null) {
                 context.go('/onboarding');
               } else {
-                RoutingUtils.navigateByRole(context, profile.role);
+                RoutingUtils.navigateByRole(context, profile);
               }
             }
           },
@@ -129,7 +129,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         if (profile == null) {
           context.go('/onboarding');
         } else {
-          RoutingUtils.navigateByRole(context, profile.role);
+          RoutingUtils.navigateByRole(context, profile);
         }
       }
     } catch (e) {
@@ -181,7 +181,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         if (profile == null) {
           context.go('/onboarding');
         } else {
-          RoutingUtils.navigateByRole(context, profile.role);
+          RoutingUtils.navigateByRole(context, profile);
         }
       }
     } catch (e) {
