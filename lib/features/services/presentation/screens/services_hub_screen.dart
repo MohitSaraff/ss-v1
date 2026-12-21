@@ -30,7 +30,7 @@ class _ServicesHubScreenState extends State<ServicesHubScreen> {
     _ServiceCircleItem(
       title: 'Transaction\nSupport',
       iconAsset: FigmaAssets.icSvcTransaction,
-      route: '/services/agreement',
+      route: '/services/legal',
     ),
   ];
 
