@@ -196,18 +196,19 @@ class ServiceRequestRepository {
   }
 
   Stream<List<ServiceRequestModel>> streamUserAndTenantRequests(String userId, String? email) {
-    Query query = _firestore.collection('service_requests');
-    
-    if (email != null && email.isNotEmpty) {
-      query = query.where(
-        Filter.or(
-          Filter('userId', isEqualTo: userId),
-          Filter('tenantEmail', isEqualTo: email),
-        ),
-      );
-    } else {
-      query = query.where('userId', isEqualTo: userId);
-    }
+    // tenantId is set when the tenant already had an account at creation;
+    // tenantEmail covers invitations sent before they signed up.
+    final filters = [
+      Filter('userId', isEqualTo: userId),
+      Filter('tenantId', isEqualTo: userId),
+      if (email != null && email.isNotEmpty)
+        Filter('tenantEmail', isEqualTo: email),
+    ];
+    final Query query = _firestore.collection('service_requests').where(
+          filters.length == 3
+              ? Filter.or(filters[0], filters[1], filters[2])
+              : Filter.or(filters[0], filters[1]),
+        );
 
     return query.snapshots().map((snapshot) {
       final docs = snapshot.docs
