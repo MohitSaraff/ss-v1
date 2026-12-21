@@ -256,7 +256,6 @@ class PropertyRepository {
     return _firestore
         .collection('properties')
         .where('discountedPrice', isGreaterThan: 0)
-        .limit(100)
         .snapshots()
         .map((snapshot) {
       final properties = snapshot.docs.map((doc) => PropertyModel.fromMap(doc.data(), doc.id)).toList();
