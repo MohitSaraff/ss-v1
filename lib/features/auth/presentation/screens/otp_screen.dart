@@ -86,7 +86,7 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
         if (profile == null) {
           context.go('/onboarding');
         } else {
-          RoutingUtils.navigateByRole(context, profile.role);
+          RoutingUtils.navigateByRole(context, profile);
         }
       }
     } catch (e) {

@@ -1,3 +1,4 @@
+import 'package:sampatti_bazar/core/router/auth_guard.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -49,7 +50,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           phoneNumber: '+91$phone',
           verificationCompleted: (credential) async {
             if (!mounted) return;
-            await FirebaseAuth.instance.signInWithCredential(credential);
+            await ref
+                .read(authRepositoryProvider)
+                .signInWithCredential(credential);
             if (!mounted) return;
             setState(() => _isLoading = false);
             final user = ref.read(authRepositoryProvider).currentUser;
@@ -60,7 +63,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               if (profile == null) {
                 context.go('/onboarding');
               } else {
-                RoutingUtils.navigateByRole(context, profile.role);
+                RoutingUtils.navigateByRole(context, profile);
               }
             }
           },
@@ -120,6 +123,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         }
       }
       if (!mounted) return;
+      if (ref.read(authRepositoryProvider).needsEmailVerification) {
+        context.go(verifyEmailRoute);
+        return;
+      }
       final user = ref.read(authRepositoryProvider).currentUser;
       if (user != null) {
         final profile = await ref.read(userRepositoryProvider).getUser(user.uid);
@@ -127,7 +134,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         if (profile == null) {
           context.go('/onboarding');
         } else {
-          RoutingUtils.navigateByRole(context, profile.role);
+          RoutingUtils.navigateByRole(context, profile);
         }
       }
     } catch (e) {
@@ -179,7 +186,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         if (profile == null) {
           context.go('/onboarding');
         } else {
-          RoutingUtils.navigateByRole(context, profile.role);
+          RoutingUtils.navigateByRole(context, profile);
         }
       }
     } catch (e) {

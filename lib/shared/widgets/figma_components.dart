@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:sampatti_bazar/core/theme/app_theme.dart';
@@ -453,8 +454,8 @@ class FigmaPropertyCard extends StatelessWidget {
                     AspectRatio(
                       aspectRatio: 1.42,
                       child: imageUrl.isNotEmpty
-                          ? Image.network(
-                              imageUrl,
+                          ? Image(
+                              image: CachedNetworkImageProvider(imageUrl),
                               fit: BoxFit.cover,
                               errorBuilder: (_, _, _) => Image.asset(
                                 fallbackAsset,

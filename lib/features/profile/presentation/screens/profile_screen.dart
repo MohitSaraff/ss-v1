@@ -17,12 +17,8 @@ class ProfileScreen extends ConsumerWidget {
     final isDark = context.isDarkMode;
     final userAsync = ref.watch(currentUserDataProvider);
     final user = userAsync.value;
-    final propertiesAsync = ref.watch(propertiesStreamProvider);
     final myListingsCount = user != null
-        ? (propertiesAsync.value
-                ?.where((p) => p.ownerId == user.uid)
-                .length ??
-            0)
+        ? (ref.watch(propertiesByOwnerProvider(user.uid)).value?.length ?? 0)
         : 0;
     final savedAsync = user != null
         ? ref.watch(savedPropertiesProvider(user.uid))
