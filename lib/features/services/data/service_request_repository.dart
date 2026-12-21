@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sampatti_bazar/core/services/logger_service.dart';
+import 'package:sampatti_bazar/features/auth/data/auth_repository.dart';
 import '../domain/service_request_model.dart';
 
 final serviceRequestRepositoryProvider = Provider<ServiceRequestRepository>((ref) {
@@ -56,8 +57,12 @@ final userServiceRequestsProvider = StreamProvider.family<List<ServiceRequestMod
 });
 
 final userAllServicesProvider = StreamProvider.family<List<ServiceRequestModel>, ({String userId, String? email})>((ref, arg) {
-  LoggerService.i('ServiceStream: Listening to all services for user ${arg.userId} / ${arg.email}');
-  return ref.watch(serviceRequestRepositoryProvider).streamUserAndTenantRequests(arg.userId, arg.email);
+  LoggerService.i('ServiceStream: Listening to all services for user ${arg.userId}');
+  // Tenant invitations are matched on the sign-in email, which is what the
+  // security rules can check. The profile email is user-entered and would get
+  // the whole query rejected for phone-only accounts.
+  final authEmail = ref.watch(authStateProvider).value?.email;
+  return ref.watch(serviceRequestRepositoryProvider).streamUserAndTenantRequests(arg.userId, authEmail);
 });
 
 class ServiceRequestRepository {
