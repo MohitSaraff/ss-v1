@@ -9,7 +9,8 @@ final authRepositoryProvider = Provider<AuthRepository>((ref) {
 });
 
 final authStateProvider = StreamProvider<User?>((ref) {
-  return ref.watch(authRepositoryProvider).authStateChanges;
+  // userChanges also emits when the email becomes verified.
+  return ref.watch(authRepositoryProvider).userChanges;
 });
 
 class AuthRepository {
@@ -18,6 +19,8 @@ class AuthRepository {
   AuthRepository(this._auth);
 
   Stream<User?> get authStateChanges => _auth.authStateChanges();
+
+  Stream<User?> get userChanges => _auth.userChanges();
 
   User? get currentUser => _auth.currentUser;
 
@@ -72,6 +75,7 @@ class AuthRepository {
     try {
       final cred = await _auth.signInWithEmailAndPassword(email: email, password: password);
       LoggerService.i('Auth: Sign in success. UID: ${cred.user?.uid}');
+      if (needsEmailVerification) await sendEmailVerification();
       return cred;
     } catch (e, st) {
       LoggerService.e('Auth: Sign in error', error: e, stack: st);
