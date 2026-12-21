@@ -3,33 +3,50 @@ import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:sampatti_bazar/core/theme/app_theme.dart';
 import 'package:sampatti_bazar/core/utils/responsive.dart';
-import 'package:sampatti_bazar/core/widgets/contact_bottom_sheet.dart';
 import 'package:sampatti_bazar/shared/widgets/figma_components.dart';
 
-class HelpSupportScreen extends StatelessWidget {
+class HelpSupportScreen extends StatefulWidget {
   const HelpSupportScreen({super.key});
 
+  @override
+  State<HelpSupportScreen> createState() => _HelpSupportScreenState();
+}
+
+class _HelpSupportScreenState extends State<HelpSupportScreen> {
+  int _expandedFaq = 0;
+
+  static const _topics = [
+    _HelpTopic(LucideIcons.house, 'Buying & renting'),
+    _HelpTopic(LucideIcons.shieldCheck, 'Posting & verification'),
+    _HelpTopic(LucideIcons.package, 'Material orders & returns'),
+    _HelpTopic(LucideIcons.scale, 'Legal & valuation'),
+    _HelpTopic(LucideIcons.landmark, 'Home loan'),
+    _HelpTopic(LucideIcons.wrench, 'Home services'),
+  ];
+
   static const _faqs = [
-    (
-      'How do I list a property with zero brokerage?',
-      'Tap "Post Free" on the Home screen or "Post a Property" in your Profile, add basic details, photos, and pricing, and submit for instant verification.'
+    _FaqItem(
+      'How do I verify my property?',
+      'Upload ownership papers and RERA details during listing submission. Our verification team completes checks within 24–48 hours.',
     ),
-    (
-      'How does Sampattibazar verify listings?',
-      'Our field and legal teams check ownership documents, RERA registration, and property photos before adding the green Verified badge.'
+    _FaqItem(
+      'What is covered under zero brokerage?',
+      'All owner-verified listings let you connect directly with property owners with zero commission or hidden platform fees.',
     ),
-    (
-      'How do I schedule a site visit?',
-      'Open any property detail page and tap "Schedule Visit" to pick a convenient date and time slot directly with the owner.'
+    _FaqItem(
+      'How long does a legal title search take?',
+      'Standard 30-year legal title search and valuation reports are delivered digitally within 3 to 5 business days.',
     ),
-    (
-      'How can I track my loan or movers booking?',
-      'Go to Services > Track My Bookings or Profile > Visit Requests & Bookings to see live status updates.'
+    _FaqItem(
+      'Can I reschedule a site visit or mover booking?',
+      'Yes, open Bookings & Orders in your profile or visit Tracking Hub to reschedule up to 4 hours before the slot.',
     ),
   ];
 
   @override
   Widget build(BuildContext context) {
+    final isDark = context.isDarkMode;
+
     return Scaffold(
       backgroundColor: context.scaffoldColor,
       body: Column(
@@ -39,211 +56,280 @@ class HelpSupportScreen extends StatelessWidget {
             onBack: () => context.pop(),
           ),
           Expanded(
-            child: SingleChildScrollView(
-              padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 28.h),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Support Hero Card
-                  Container(
-                    width: double.infinity,
-                    padding: EdgeInsets.all(18.w),
-                    decoration: BoxDecoration(
-                      color: AppTheme.navyDark,
-                      borderRadius: BorderRadius.circular(18.w),
+            child: ListView(
+              padding: EdgeInsets.fromLTRB(16.w, 16.h, 16.w, 28.h),
+              children: [
+                // 3 Exact Figma Quick Contact Cards
+                Row(
+                  children: [
+                    Expanded(
+                      child: _ContactCard(
+                        title: 'Chat with us',
+                        icon: Image.asset(
+                          FigmaAssets.icChatSupport,
+                          width: 24.w,
+                          height: 24.w,
+                          fit: BoxFit.contain,
+                        ),
+                        onTap: () => context.push('/chats'),
+                      ),
                     ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'How can we help you today?',
-                          style: TextStyle(
-                            fontFamily: 'Poppins',
-                            fontSize: 17.sp,
-                            fontWeight: FontWeight.w700,
-                            color: Colors.white,
-                          ),
+                    SizedBox(width: 10.w),
+                    Expanded(
+                      child: _ContactCard(
+                        title: 'Call support',
+                        icon: Icon(
+                          LucideIcons.phoneCall,
+                          size: 22.w,
+                          color: AppTheme.primaryOrange,
                         ),
-                        SizedBox(height: 6.h),
-                        Text(
-                          'Our support team responds in under 2 minutes.',
-                          style: TextStyle(
-                            fontFamily: 'Poppins',
-                            fontSize: 12.sp,
-                            color: Colors.white70,
-                          ),
-                        ),
-                        SizedBox(height: 14.h),
-                        SizedBox(
-                          height: 40.h,
-                          child: ElevatedButton.icon(
-                            onPressed: () => ContactBottomSheet.show(context),
-                            icon: Icon(LucideIcons.messageCircle, size: 16.w),
-                            label: const Text('Start Live Chat'),
-                          ),
-                        ),
-                      ],
+                        onTap: () {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text(
+                                'Support helpline: +91 1800-123-4567',
+                              ),
+                            ),
+                          );
+                        },
+                      ),
                     ),
-                  ),
+                    SizedBox(width: 10.w),
+                    Expanded(
+                      child: _ContactCard(
+                        title: 'WhatsApp',
+                        icon: Image.asset(
+                          FigmaAssets.icWhatsapp,
+                          width: 24.w,
+                          height: 24.w,
+                          fit: BoxFit.contain,
+                        ),
+                        onTap: () {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text(
+                                'WhatsApp Support: +91 98765 43210',
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                  ],
+                ),
 
-                  SizedBox(height: 22.h),
-                  Text(
-                    'Frequently Asked Questions',
-                    style: TextStyle(
-                      fontFamily: 'Poppins',
-                      fontSize: 15.5.sp,
-                      fontWeight: FontWeight.w700,
-                      color: context.primaryTextColor,
-                    ),
+                SizedBox(height: 22.h),
+                Text(
+                  'Help topics',
+                  style: TextStyle(
+                    fontFamily: 'Poppins',
+                    fontSize: 15.5.sp,
+                    fontWeight: FontWeight.w700,
+                    color: context.primaryTextColor,
                   ),
-                  SizedBox(height: 10.h),
-
-                  ..._faqs.map((faq) {
-                    return Container(
+                ),
+                SizedBox(height: 12.h),
+                ..._topics.map(
+                  (t) => GestureDetector(
+                    onTap: () => context.push('/services/tracking'),
+                    child: Container(
                       margin: EdgeInsets.only(bottom: 10.h),
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 12.w,
+                        vertical: 11.h,
+                      ),
                       decoration: BoxDecoration(
                         color: context.cardColor,
                         borderRadius: BorderRadius.circular(14.w),
-                        border: Border.all(color: context.borderColor),
+                        border: Border.all(
+                          color: isDark
+                              ? context.borderColor
+                              : const Color(0xFFF0EAE4),
+                        ),
                       ),
-                      child: Theme(
-                        data: Theme.of(context)
-                            .copyWith(dividerColor: Colors.transparent),
-                        child: ExpansionTile(
-                          iconColor: AppTheme.primaryOrange,
-                          collapsedIconColor: AppTheme.primaryOrange,
-                          tilePadding: EdgeInsets.symmetric(
-                            horizontal: 14.w,
-                            vertical: 2.h,
-                          ),
-                          childrenPadding:
-                              EdgeInsets.fromLTRB(14.w, 0, 14.w, 14.h),
-                          title: Text(
-                            faq.$1,
-                            style: TextStyle(
-                              fontFamily: 'Poppins',
-                              fontSize: 13.sp,
-                              fontWeight: FontWeight.w600,
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 34.w,
+                            height: 34.w,
+                            decoration: BoxDecoration(
+                              color: isDark
+                                  ? Colors.white.withValues(alpha: 0.08)
+                                  : const Color(0xFFF4F2F0),
+                              shape: BoxShape.circle,
+                            ),
+                            child: Icon(
+                              t.icon,
+                              size: 16.w,
                               color: context.primaryTextColor,
                             ),
                           ),
-                          children: [
-                            Text(
-                              faq.$2,
+                          SizedBox(width: 12.w),
+                          Expanded(
+                            child: Text(
+                              t.label,
                               style: TextStyle(
                                 fontFamily: 'Poppins',
-                                fontSize: 12.sp,
-                                color: context.secondaryTextColor,
-                                height: 1.5,
+                                fontSize: 13.sp,
+                                fontWeight: FontWeight.w500,
+                                color: context.primaryTextColor,
+                              ),
+                            ),
+                          ),
+                          const FigmaChevronCircle(),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+
+                SizedBox(height: 16.h),
+                Text(
+                  'Popular questions',
+                  style: TextStyle(
+                    fontFamily: 'Poppins',
+                    fontSize: 15.5.sp,
+                    fontWeight: FontWeight.w700,
+                    color: context.primaryTextColor,
+                  ),
+                ),
+                SizedBox(height: 12.h),
+                ...List.generate(_faqs.length, (i) {
+                  final faq = _faqs[i];
+                  final expanded = _expandedFaq == i;
+                  return GestureDetector(
+                    onTap: () =>
+                        setState(() => _expandedFaq = expanded ? -1 : i),
+                    child: Container(
+                      margin: EdgeInsets.only(bottom: 10.h),
+                      padding: EdgeInsets.all(14.w),
+                      decoration: BoxDecoration(
+                        color: context.cardColor,
+                        borderRadius: BorderRadius.circular(14.w),
+                        border: Border.all(
+                          color: isDark
+                              ? context.borderColor
+                              : const Color(0xFFF0EAE4),
+                        ),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Container(
+                                width: 22.w,
+                                height: 22.w,
+                                decoration: const BoxDecoration(
+                                  color: AppTheme.softPeach,
+                                  shape: BoxShape.circle,
+                                ),
+                                child: Icon(
+                                  expanded ? Icons.remove : Icons.add,
+                                  size: 14.w,
+                                  color: AppTheme.primaryOrange,
+                                ),
+                              ),
+                              SizedBox(width: 10.w),
+                              Expanded(
+                                child: Text(
+                                  faq.question,
+                                  style: TextStyle(
+                                    fontFamily: 'Poppins',
+                                    fontSize: 12.5.sp,
+                                    fontWeight: FontWeight.w600,
+                                    color: context.primaryTextColor,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          if (expanded) ...[
+                            SizedBox(height: 8.h),
+                            Padding(
+                              padding: EdgeInsets.only(left: 32.w),
+                              child: Text(
+                                faq.answer,
+                                style: TextStyle(
+                                  fontFamily: 'Poppins',
+                                  fontSize: 11.5.sp,
+                                  color: context.secondaryTextColor,
+                                  height: 1.5,
+                                ),
                               ),
                             ),
                           ],
-                        ),
+                        ],
                       ),
-                    );
-                  }),
-
-                  SizedBox(height: 18.h),
-                  Text(
-                    'Contact Channels',
-                    style: TextStyle(
-                      fontFamily: 'Poppins',
-                      fontSize: 15.5.sp,
-                      fontWeight: FontWeight.w700,
-                      color: context.primaryTextColor,
                     ),
-                  ),
-                  SizedBox(height: 10.h),
-
-                  _contactTile(
-                    context,
-                    icon: LucideIcons.headphones,
-                    title: 'Live Chat Support',
-                    subtitle: 'Average response: < 2 mins',
-                    onTap: () => ContactBottomSheet.show(context),
-                  ),
-                  _contactTile(
-                    context,
-                    icon: LucideIcons.mail,
-                    title: 'Email Support',
-                    subtitle: 'support@sampattibazar.com',
-                    onTap: () => ContactBottomSheet.show(context),
-                  ),
-                  _contactTile(
-                    context,
-                    icon: LucideIcons.phoneCall,
-                    title: 'Toll-Free Helpline',
-                    subtitle: '+91 1800-419-5555',
-                    onTap: () => ContactBottomSheet.show(context),
-                  ),
-                ],
-              ),
+                  );
+                }),
+              ],
             ),
           ),
         ],
       ),
     );
   }
+}
 
-  Widget _contactTile(
-    BuildContext context, {
-    required IconData icon,
-    required String title,
-    required String subtitle,
-    required VoidCallback onTap,
-  }) {
+class _ContactCard extends StatelessWidget {
+  final String title;
+  final Widget icon;
+  final VoidCallback onTap;
+
+  const _ContactCard({
+    required this.title,
+    required this.icon,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        margin: EdgeInsets.only(bottom: 10.h),
-        padding: EdgeInsets.all(14.w),
+        padding: EdgeInsets.symmetric(vertical: 14.h, horizontal: 6.w),
         decoration: BoxDecoration(
           color: context.cardColor,
-          borderRadius: BorderRadius.circular(16.w),
-          border: Border.all(color: context.borderColor),
+          borderRadius: BorderRadius.circular(14.w),
+          border: Border.all(
+            color: context.isDarkMode
+                ? context.borderColor
+                : const Color(0xFFF0EAE4),
+          ),
         ),
-        child: Row(
+        child: Column(
           children: [
-            Container(
-              width: 40.w,
-              height: 40.w,
-              decoration: BoxDecoration(
-                color: context.isDarkMode
-                    ? AppTheme.primaryOrange.withValues(alpha: 0.16)
-                    : AppTheme.softPeach,
-                borderRadius: BorderRadius.circular(12.w),
+            icon,
+            SizedBox(height: 8.h),
+            Text(
+              title,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontFamily: 'Poppins',
+                fontSize: 11.5.sp,
+                fontWeight: FontWeight.w500,
+                color: context.primaryTextColor,
               ),
-              child: Icon(icon, color: AppTheme.primaryOrange, size: 19.w),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
             ),
-            SizedBox(width: 12.w),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: TextStyle(
-                      fontFamily: 'Poppins',
-                      fontSize: 13.5.sp,
-                      fontWeight: FontWeight.w600,
-                      color: context.primaryTextColor,
-                    ),
-                  ),
-                  Text(
-                    subtitle,
-                    style: TextStyle(
-                      fontFamily: 'Poppins',
-                      fontSize: 11.5.sp,
-                      color: context.secondaryTextColor,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const FigmaChevronCircle(),
           ],
         ),
       ),
     );
   }
+}
+
+class _HelpTopic {
+  final IconData icon;
+  final String label;
+  const _HelpTopic(this.icon, this.label);
+}
+
+class _FaqItem {
+  final String question;
+  final String answer;
+  const _FaqItem(this.question, this.answer);
 }

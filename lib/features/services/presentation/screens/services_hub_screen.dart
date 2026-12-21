@@ -14,84 +14,84 @@ class ServicesHubScreen extends StatefulWidget {
 
 class _ServicesHubScreenState extends State<ServicesHubScreen> {
   final TextEditingController _searchController = TextEditingController();
+  String _query = '';
 
-  static const _allServices = [
-    _ServiceItem(
-      title: 'Home Loans',
-      subtitle: 'Instant pre-approval & low rates',
-      icon: LucideIcons.landmark,
-      route: '/services/loan',
-      badge: 'POPULAR',
-    ),
-    _ServiceItem(
-      title: 'Legal & Valuation',
-      subtitle: 'Title search, RERA & agreements',
-      icon: LucideIcons.scale,
+  static const _buySellServices = [
+    _ServiceCircleItem(
+      title: 'Legal Search &\nValuation',
+      iconAsset: FigmaAssets.icSvcLegal,
       route: '/services/legal',
     ),
-    _ServiceItem(
-      title: 'Materials Store',
-      subtitle: 'Cement, steel, tiles & bricks',
-      icon: LucideIcons.package,
-      route: '/services/marketplace',
-      badge: 'NEW',
+    _ServiceCircleItem(
+      title: 'Home Loan\nAssistance',
+      iconAsset: FigmaAssets.icSvcLoan,
+      route: '/services/loan',
     ),
-    _ServiceItem(
-      title: 'Packers & Movers',
-      subtitle: 'Insured door-to-door shifting',
-      icon: LucideIcons.truck,
-      route: '/services/movers',
-    ),
-    _ServiceItem(
-      title: 'Architect & Civil',
-      subtitle: 'Floor plans, 3D & contractors',
-      icon: LucideIcons.pencilRuler,
-      route: '/services/construction',
-    ),
-    _ServiceItem(
-      title: 'Home Insurance',
-      subtitle: 'Protect property & structure',
-      icon: LucideIcons.shieldCheck,
-      route: '/services/insurance',
-    ),
-    _ServiceItem(
-      title: 'Maintenance',
-      subtitle: 'Plumbing, electrical & AC',
-      icon: LucideIcons.wrench,
-      route: '/services/maintenance',
-    ),
-    _ServiceItem(
-      title: 'EMI Calculator',
-      subtitle: 'Plan monthly home loan EMI',
-      icon: LucideIcons.calculator,
-      route: '/services/emi-calculator',
+    _ServiceCircleItem(
+      title: 'Transaction\nSupport',
+      iconAsset: FigmaAssets.icSvcTransaction,
+      route: '/services/agreement',
     ),
   ];
 
-  static const _ecosystemList = [
-    _ServiceItem(
-      title: 'Interior Solutions',
-      subtitle: 'Modular kitchens, wardrobes & full home interiors',
-      icon: LucideIcons.sofa,
+  static const _buildMoveServices = [
+    _ServiceCircleItem(
+      title: 'Construction\nMaterials',
+      iconAsset: FigmaAssets.icSvcMaterials,
+      route: '/services/marketplace',
+    ),
+    _ServiceCircleItem(
+      title: 'Architect\nServices',
+      iconAsset: FigmaAssets.icSvcArchitect,
+      route: '/services/construction?service=Architecture',
+    ),
+    _ServiceCircleItem(
+      title: 'Civil\nContractors',
+      iconAsset: FigmaAssets.icSvcCivil,
+      route: '/services/construction?service=Construction',
+    ),
+    _ServiceCircleItem(
+      title: 'Interior\nSolutions',
+      iconAsset: FigmaAssets.icSvcInterior,
       route: '/services/construction?service=Interiors',
     ),
-    _ServiceItem(
-      title: 'Plumbing Services',
-      subtitle: 'Leak repairs, bathroom fittings & pipeline work',
-      icon: LucideIcons.droplets,
+    _ServiceCircleItem(
+      title: 'Movers &\nPackers',
+      iconAsset: FigmaAssets.icSvcMovers,
+      route: '/services/movers',
+    ),
+    _ServiceCircleItem(
+      title: 'Plumbing\nServices',
+      iconAsset: FigmaAssets.icSvcPlumbing,
       route: '/services/other?category=Plumbing%20fitting%20%26%20service',
     ),
-    _ServiceItem(
-      title: 'Electrical Services',
-      subtitle: 'Wiring, inverter setup & smart home switches',
-      icon: LucideIcons.zap,
+    _ServiceCircleItem(
+      title: 'Electrical\nServices',
+      iconAsset: FigmaAssets.icSvcElectrical,
       route: '/services/other?category=Electrical%20fitting%20%26%20services',
     ),
-    _ServiceItem(
-      title: 'Track My Bookings',
-      subtitle: 'Live status of loans, movers, legal & orders',
-      icon: LucideIcons.mapPin,
-      route: '/services/tracking',
+  ];
+
+  static const _trackingShortcuts = [
+    _TrackingShortcut(
+      title: 'Legal Title Search · LS-1102',
+      subtitle: 'Query raised',
+      iconAsset: FigmaAssets.icSvcLegal,
+    ),
+    _TrackingShortcut(
+      title: 'Home Loan · HL-5521',
+      subtitle: 'Verification',
+      iconAsset: FigmaAssets.icSvcLoan,
+    ),
+    _TrackingShortcut(
+      title: 'Order #MB-7781',
+      subtitle: 'Dispatched',
+      iconAsset: FigmaAssets.icSvcMaterials,
+    ),
+    _TrackingShortcut(
+      title: 'Plumbing · HS-8812',
+      subtitle: 'Scheduled Sat',
+      iconAsset: FigmaAssets.icSvcPlumbing,
     ),
   ];
 
@@ -101,324 +101,291 @@ class _ServicesHubScreenState extends State<ServicesHubScreen> {
     super.dispose();
   }
 
+  List<_ServiceCircleItem> _filter(List<_ServiceCircleItem> items) {
+    if (_query.trim().isEmpty) return items;
+    final q = _query.toLowerCase();
+    return items.where((s) => s.title.toLowerCase().contains(q)).toList();
+  }
+
   @override
   Widget build(BuildContext context) {
-    final q = _searchController.text.trim().toLowerCase();
-    final filteredGrid = q.isEmpty
-        ? _allServices
-        : _allServices
-            .where(
-              (s) =>
-                  s.title.toLowerCase().contains(q) ||
-                  s.subtitle.toLowerCase().contains(q),
-            )
-            .toList();
+    final isDark = context.isDarkMode;
+    final buySell = _filter(_buySellServices);
+    final buildMove = _filter(_buildMoveServices);
 
     return Scaffold(
       backgroundColor: context.scaffoldColor,
       body: Column(
         children: [
           FigmaWarmHeader(
-            title: 'Services',
+            title: 'Our Services',
             showBack: false,
-            trailing: FigmaNotificationBell(
-              onTap: () => context.push('/notifications'),
+            tall: true,
+            trailing: FigmaMapCircleButton(
+              onTap: () => context.go('/explore'),
             ),
             bottom: FigmaSearchBar(
-              hint: 'Search loans, legal, movers, materials...',
+              hint: 'Search services...',
               controller: _searchController,
-              onChanged: (_) => setState(() {}),
+              onChanged: (v) => setState(() => _query = v),
             ),
           ),
           Expanded(
-            child: SingleChildScrollView(
-              padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 28.h),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Promo Banner
-                  Container(
-                    width: double.infinity,
-                    padding: EdgeInsets.all(18.w),
-                    decoration: BoxDecoration(
-                      color: AppTheme.navyDark,
-                      borderRadius: BorderRadius.circular(18.w),
+            child: ListView(
+              padding: EdgeInsets.fromLTRB(16.w, 16.h, 16.w, 28.h),
+              children: [
+                // Exact Figma Dark Hero Banner with 3D house + tools PNG
+                Container(
+                  padding: EdgeInsets.fromLTRB(18.w, 18.h, 14.w, 18.h),
+                  decoration: BoxDecoration(
+                    gradient: const LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [Color(0xFF474747), Color(0xFF1F1F1F)],
                     ),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Container(
-                                padding: EdgeInsets.symmetric(
-                                  horizontal: 10.w,
-                                  vertical: 3.h,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: AppTheme.primaryOrange
-                                      .withValues(alpha: 0.22),
-                                  borderRadius: BorderRadius.circular(20.w),
-                                ),
-                                child: Text(
-                                  'VERIFIED PROFESSIONALS',
-                                  style: TextStyle(
-                                    fontFamily: 'Poppins',
-                                    fontSize: 9.5.sp,
-                                    fontWeight: FontWeight.w700,
-                                    color: AppTheme.primaryOrangeLight,
-                                  ),
-                                ),
-                              ),
-                              SizedBox(height: 8.h),
-                              Text(
-                                'End-to-End Property Ecosystem',
-                                style: TextStyle(
-                                  fontFamily: 'Poppins',
-                                  fontSize: 16.sp,
-                                  fontWeight: FontWeight.w700,
-                                  color: Colors.white,
-                                ),
-                              ),
-                              SizedBox(height: 4.h),
-                              Text(
-                                'From home loans to construction materials & shifting.',
-                                style: TextStyle(
-                                  fontFamily: 'Poppins',
-                                  fontSize: 11.5.sp,
-                                  color: Colors.white70,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        SizedBox(width: 10.w),
-                        Container(
-                          width: 54.w,
-                          height: 54.w,
-                          decoration: BoxDecoration(
-                            color: AppTheme.primaryOrange
-                                .withValues(alpha: 0.18),
-                            shape: BoxShape.circle,
-                          ),
-                          child: Icon(
-                            LucideIcons.sparkles,
-                            color: AppTheme.primaryOrange,
-                            size: 26.w,
-                          ),
-                        ),
-                      ],
-                    ),
+                    borderRadius: BorderRadius.circular(16.w),
                   ),
-
-                  SizedBox(height: 20.h),
-                  Text(
-                    'Core Services',
-                    style: TextStyle(
-                      fontFamily: 'Poppins',
-                      fontSize: 16.sp,
-                      fontWeight: FontWeight.w700,
-                      color: context.primaryTextColor,
-                    ),
-                  ),
-                  SizedBox(height: 12.h),
-
-                  GridView.builder(
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 2,
-                      crossAxisSpacing: 12.w,
-                      mainAxisSpacing: 12.h,
-                      childAspectRatio: 1.25,
-                    ),
-                    itemCount: filteredGrid.length,
-                    itemBuilder: (context, index) {
-                      final item = filteredGrid[index];
-                      return GestureDetector(
-                        onTap: () => context.push(item.route),
-                        child: Container(
-                          padding: EdgeInsets.all(14.w),
-                          decoration: BoxDecoration(
-                            color: context.cardColor,
-                            borderRadius: BorderRadius.circular(16.w),
-                            border: Border.all(color: context.borderColor),
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Container(
-                                    width: 40.w,
-                                    height: 40.w,
-                                    decoration: BoxDecoration(
-                                      color: context.isDarkMode
-                                          ? AppTheme.primaryOrange
-                                              .withValues(alpha: 0.16)
-                                          : AppTheme.softPeach,
-                                      borderRadius: BorderRadius.circular(12.w),
-                                    ),
-                                    child: Icon(
-                                      item.icon,
-                                      color: AppTheme.primaryOrange,
-                                      size: 20.w,
-                                    ),
-                                  ),
-                                  if (item.badge != null)
-                                    Container(
-                                      padding: EdgeInsets.symmetric(
-                                        horizontal: 8.w,
-                                        vertical: 2.h,
-                                      ),
-                                      decoration: BoxDecoration(
-                                        color: AppTheme.primaryOrange,
-                                        borderRadius:
-                                            BorderRadius.circular(12.w),
-                                      ),
-                                      child: Text(
-                                        item.badge!,
-                                        style: TextStyle(
-                                          fontFamily: 'Poppins',
-                                          fontSize: 8.5.sp,
-                                          fontWeight: FontWeight.w700,
-                                          color: Colors.white,
-                                        ),
-                                      ),
-                                    ),
-                                ],
-                              ),
-                              Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    item.title,
-                                    style: TextStyle(
-                                      fontFamily: 'Poppins',
-                                      fontSize: 13.5.sp,
-                                      fontWeight: FontWeight.w600,
-                                      color: context.primaryTextColor,
-                                    ),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                  SizedBox(height: 2.h),
-                                  Text(
-                                    item.subtitle,
-                                    style: TextStyle(
-                                      fontFamily: 'Poppins',
-                                      fontSize: 10.5.sp,
-                                      color: context.secondaryTextColor,
-                                    ),
-                                    maxLines: 2,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                ],
-                              ),
-                            ],
-                          ),
-                        ),
-                      );
-                    },
-                  ),
-
-                  SizedBox(height: 22.h),
-                  Text(
-                    'Home & Utility Services',
-                    style: TextStyle(
-                      fontFamily: 'Poppins',
-                      fontSize: 16.sp,
-                      fontWeight: FontWeight.w700,
-                      color: context.primaryTextColor,
-                    ),
-                  ),
-                  SizedBox(height: 10.h),
-
-                  ..._ecosystemList.map((item) {
-                    return GestureDetector(
-                      onTap: () => context.push(item.route),
-                      child: Container(
-                        margin: EdgeInsets.only(bottom: 10.h),
-                        padding: EdgeInsets.all(14.w),
-                        decoration: BoxDecoration(
-                          color: context.cardColor,
-                          borderRadius: BorderRadius.circular(16.w),
-                          border: Border.all(color: context.borderColor),
-                        ),
-                        child: Row(
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Container(
-                              width: 42.w,
-                              height: 42.w,
-                              decoration: BoxDecoration(
-                                color: context.isDarkMode
-                                    ? AppTheme.primaryOrange
-                                        .withValues(alpha: 0.16)
-                                    : AppTheme.softPeach,
-                                borderRadius: BorderRadius.circular(12.w),
-                              ),
-                              child: Icon(
-                                item.icon,
-                                color: AppTheme.primaryOrange,
-                                size: 20.w,
+                            Text(
+                              'All Services Under One App',
+                              style: TextStyle(
+                                fontFamily: 'Poppins',
+                                fontSize: 15.5.sp,
+                                fontWeight: FontWeight.w700,
+                                color: Colors.white,
                               ),
                             ),
-                            SizedBox(width: 12.w),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    item.title,
-                                    style: TextStyle(
-                                      fontFamily: 'Poppins',
-                                      fontSize: 13.5.sp,
-                                      fontWeight: FontWeight.w600,
-                                      color: context.primaryTextColor,
-                                    ),
-                                  ),
-                                  Text(
-                                    item.subtitle,
-                                    style: TextStyle(
-                                      fontFamily: 'Poppins',
-                                      fontSize: 11.sp,
-                                      color: context.secondaryTextColor,
-                                    ),
-                                  ),
-                                ],
+                            SizedBox(height: 6.h),
+                            Text(
+                              'Everything you need to buy, sell\n& build',
+                              style: TextStyle(
+                                fontFamily: 'Poppins',
+                                fontSize: 11.5.sp,
+                                color: Colors.white.withValues(alpha: 0.78),
+                                height: 1.45,
                               ),
                             ),
-                            const FigmaChevronCircle(),
                           ],
                         ),
                       ),
-                    );
-                  }),
+                      SizedBox(width: 10.w),
+                      Image.asset(
+                        FigmaAssets.imgServicesTools,
+                        width: 74.w,
+                        height: 64.h,
+                        fit: BoxFit.contain,
+                      ),
+                    ],
+                  ),
+                ),
+
+                if (buySell.isNotEmpty) ...[
+                  SizedBox(height: 22.h),
+                  Text(
+                    'Buy & Sell Support',
+                    style: TextStyle(
+                      fontFamily: 'Poppins',
+                      fontSize: 15.5.sp,
+                      fontWeight: FontWeight.w700,
+                      color: context.primaryTextColor,
+                    ),
+                  ),
+                  SizedBox(height: 14.h),
+                  _buildCircleGrid(context, buySell, isDark),
                 ],
-              ),
+
+                if (buildMove.isNotEmpty) ...[
+                  SizedBox(height: 22.h),
+                  Text(
+                    'Build & Move',
+                    style: TextStyle(
+                      fontFamily: 'Poppins',
+                      fontSize: 15.5.sp,
+                      fontWeight: FontWeight.w700,
+                      color: context.primaryTextColor,
+                    ),
+                  ),
+                  SizedBox(height: 14.h),
+                  _buildCircleGrid(context, buildMove, isDark),
+                ],
+
+                SizedBox(height: 22.h),
+                Text(
+                  'Buying support',
+                  style: TextStyle(
+                    fontFamily: 'Poppins',
+                    fontSize: 15.5.sp,
+                    fontWeight: FontWeight.w700,
+                    color: context.primaryTextColor,
+                  ),
+                ),
+                SizedBox(height: 12.h),
+                ..._trackingShortcuts.map(
+                  (item) => GestureDetector(
+                    onTap: () => context.push('/services/tracking'),
+                    child: Container(
+                      margin: EdgeInsets.only(bottom: 10.h),
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 12.w,
+                        vertical: 12.h,
+                      ),
+                      decoration: BoxDecoration(
+                        color: context.cardColor,
+                        borderRadius: BorderRadius.circular(14.w),
+                        border: Border.all(
+                          color: isDark
+                              ? context.borderColor
+                              : const Color(0xFFF0EAE4),
+                        ),
+                      ),
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 40.w,
+                            height: 40.w,
+                            decoration: BoxDecoration(
+                              color: isDark
+                                  ? Colors.white.withValues(alpha: 0.08)
+                                  : const Color(0xFFF4F2F0),
+                              shape: BoxShape.circle,
+                            ),
+                            alignment: Alignment.center,
+                            child: Image.asset(
+                              item.iconAsset,
+                              width: 20.w,
+                              height: 20.w,
+                              fit: BoxFit.contain,
+                              color: isDark ? Colors.white : null,
+                            ),
+                          ),
+                          SizedBox(width: 12.w),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  item.title,
+                                  style: TextStyle(
+                                    fontFamily: 'Poppins',
+                                    fontSize: 13.sp,
+                                    fontWeight: FontWeight.w600,
+                                    color: context.primaryTextColor,
+                                  ),
+                                ),
+                                Text(
+                                  item.subtitle,
+                                  style: TextStyle(
+                                    fontFamily: 'Poppins',
+                                    fontSize: 11.sp,
+                                    color: context.secondaryTextColor,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          Icon(
+                            LucideIcons.chevronRight,
+                            size: 16.w,
+                            color: context.secondaryTextColor,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
         ],
       ),
     );
   }
+
+  Widget _buildCircleGrid(
+    BuildContext context,
+    List<_ServiceCircleItem> items,
+    bool isDark,
+  ) {
+    return GridView.builder(
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      itemCount: items.length,
+      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 3,
+        crossAxisSpacing: 12.w,
+        mainAxisSpacing: 16.h,
+        childAspectRatio: 0.86,
+      ),
+      itemBuilder: (context, idx) {
+        final s = items[idx];
+        return GestureDetector(
+          onTap: () => context.push(s.route),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 64.w,
+                height: 64.w,
+                decoration: BoxDecoration(
+                  color: isDark ? AppTheme.cardDark : const Color(0xFFF3F1EE),
+                  shape: BoxShape.circle,
+                ),
+                alignment: Alignment.center,
+                child: Image.asset(
+                  s.iconAsset,
+                  width: 30.w,
+                  height: 30.w,
+                  fit: BoxFit.contain,
+                  color: isDark ? Colors.white : null,
+                ),
+              ),
+              SizedBox(height: 8.h),
+              Text(
+                s.title,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontFamily: 'Poppins',
+                  fontSize: 11.sp,
+                  fontWeight: FontWeight.w500,
+                  color: context.primaryTextColor,
+                  height: 1.3,
+                ),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
 }
 
-class _ServiceItem {
+class _ServiceCircleItem {
+  final String title;
+  final String iconAsset;
+  final String route;
+
+  const _ServiceCircleItem({
+    required this.title,
+    required this.iconAsset,
+    required this.route,
+  });
+}
+
+class _TrackingShortcut {
   final String title;
   final String subtitle;
-  final IconData icon;
-  final String route;
-  final String? badge;
+  final String iconAsset;
 
-  const _ServiceItem({
+  const _TrackingShortcut({
     required this.title,
     required this.subtitle,
-    required this.icon,
-    required this.route,
-    this.badge,
+    required this.iconAsset,
   });
 }

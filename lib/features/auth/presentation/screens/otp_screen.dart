@@ -7,7 +7,6 @@ import 'package:sampatti_bazar/core/utils/responsive.dart';
 import 'package:sampatti_bazar/core/utils/routing_utils.dart';
 import 'package:sampatti_bazar/features/auth/data/auth_repository.dart';
 import 'package:sampatti_bazar/features/auth/data/user_repository.dart';
-import 'package:sampatti_bazar/shared/widgets/figma_components.dart';
 
 class OtpScreen extends ConsumerStatefulWidget {
   final String phoneNumber;
@@ -174,102 +173,109 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppTheme.surfaceLight,
-      body: Column(
-        children: [
-          FigmaWarmHeader(
-            title: 'Verify OTP',
-            onBack: () => context.pop(),
-          ),
-          Expanded(
-            child: SingleChildScrollView(
-              padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 20.h),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Enter Verification Code',
-                    style: TextStyle(
-                      fontFamily: 'Poppins',
-                      fontSize: 22.sp,
-                      fontWeight: FontWeight.w700,
-                      color: AppTheme.navyDark,
-                    ),
-                  ),
-                  SizedBox(height: 8.h),
-                  RichText(
-                    text: TextSpan(
-                      style: TextStyle(
-                        fontFamily: 'Poppins',
-                        fontSize: 13.sp,
-                        color: AppTheme.textSecondary,
-                        height: 1.5,
-                      ),
-                      children: [
-                        const TextSpan(
-                          text: 'We have sent a 6-digit verification code to ',
-                        ),
-                        TextSpan(
-                          text: '+91 ${widget.phoneNumber}',
-                          style: const TextStyle(
-                            fontWeight: FontWeight.w600,
-                            color: AppTheme.navyDark,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  SizedBox(height: 32.h),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: List.generate(6, _buildOtpBox),
-                  ),
-                  SizedBox(height: 24.h),
-                  Center(
-                    child: _secondsRemaining > 0
-                        ? Text(
-                            'Resend OTP in 00:${_secondsRemaining.toString().padLeft(2, '0')}',
-                            style: TextStyle(
-                              fontFamily: 'Poppins',
-                              fontSize: 13.sp,
-                              color: AppTheme.textSecondary,
-                            ),
-                          )
-                        : GestureDetector(
-                            onTap: _onResend,
-                            child: Text(
-                              'Didn\'t receive code? Resend OTP',
-                              style: TextStyle(
-                                fontFamily: 'Poppins',
-                                fontSize: 13.sp,
-                                fontWeight: FontWeight.w600,
-                                color: AppTheme.primaryOrange,
-                              ),
-                            ),
-                          ),
-                  ),
-                  SizedBox(height: 32.h),
-                  SizedBox(
-                    width: double.infinity,
-                    height: 52.h,
-                    child: ElevatedButton(
-                      onPressed: _isLoading ? null : _onVerify,
-                      child: _isLoading
-                          ? SizedBox(
-                              width: 20.w,
-                              height: 20.w,
-                              child: const CircularProgressIndicator(
-                                color: Colors.white,
-                                strokeWidth: 2,
-                              ),
-                            )
-                          : const Text('Verify & Continue'),
-                    ),
-                  ),
-                ],
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 20.h),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SizedBox(height: 16.h),
+              Text(
+                'Verify OTP',
+                style: TextStyle(
+                  fontFamily: 'Poppins',
+                  fontSize: 30.sp,
+                  fontWeight: FontWeight.w700,
+                  color: AppTheme.navyDark,
+                ),
               ),
-            ),
+              SizedBox(height: 8.h),
+              Text(
+                'Enter the 6-digit code sent to +91 ${widget.phoneNumber}',
+                style: TextStyle(
+                  fontFamily: 'Poppins',
+                  fontSize: 13.sp,
+                  color: AppTheme.textSecondary,
+                  height: 1.45,
+                ),
+              ),
+              SizedBox(height: 28.h),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: List.generate(6, _buildOtpBox),
+              ),
+              SizedBox(height: 26.h),
+              Center(
+                child: _secondsRemaining > 0
+                    ? RichText(
+                        text: TextSpan(
+                          style: TextStyle(
+                            fontFamily: 'Poppins',
+                            fontSize: 12.5.sp,
+                            color: AppTheme.textSecondary,
+                          ),
+                          children: [
+                            const TextSpan(text: 'Resend OTP in '),
+                            TextSpan(
+                              text:
+                                  '00:${_secondsRemaining.toString().padLeft(2, '0')}',
+                              style: const TextStyle(
+                                color: AppTheme.primaryOrange,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
+                        ),
+                      )
+                    : GestureDetector(
+                        onTap: _onResend,
+                        child: Text(
+                          'Resend OTP',
+                          style: TextStyle(
+                            fontFamily: 'Poppins',
+                            fontSize: 13.sp,
+                            fontWeight: FontWeight.w600,
+                            color: AppTheme.primaryOrange,
+                          ),
+                        ),
+                      ),
+              ),
+              SizedBox(height: 28.h),
+              SizedBox(
+                width: double.infinity,
+                height: 46.h,
+                child: ElevatedButton(
+                  onPressed: _isLoading ? null : _onVerify,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppTheme.primaryOrange,
+                    foregroundColor: Colors.white,
+                    elevation: 0,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(26.w),
+                    ),
+                  ),
+                  child: _isLoading
+                      ? SizedBox(
+                          width: 20.w,
+                          height: 20.w,
+                          child: const CircularProgressIndicator(
+                            color: Colors.white,
+                            strokeWidth: 2,
+                          ),
+                        )
+                      : Text(
+                          'Verify & Continue',
+                          style: TextStyle(
+                            fontFamily: 'Poppins',
+                            fontSize: 14.5.sp,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }

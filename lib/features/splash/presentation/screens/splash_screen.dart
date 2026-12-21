@@ -57,36 +57,32 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppTheme.surfaceLight,
-      body: Container(
-        width: double.infinity,
-        height: double.infinity,
-        decoration: const BoxDecoration(
-          gradient: RadialGradient(
-            center: Alignment(0, -0.15),
-            radius: 0.9,
-            colors: [
-              Color(0xFFFFEFE4),
-              AppTheme.surfaceLight,
-            ],
-          ),
-        ),
-        child: SafeArea(
-          child: Column(
-            children: [
-              const Spacer(),
-              const SampattiLogo(fontSize: 34, showTagline: true),
-              const Spacer(),
-              SizedBox(
-                width: 24.w,
-                height: 24.w,
-                child: const CircularProgressIndicator(
-                  color: AppTheme.primaryOrange,
-                  strokeWidth: 2.5,
+      body: SafeArea(
+        child: Stack(
+          children: [
+            Center(
+              child: Image.asset(
+                FigmaAssets.splashLogo,
+                width: 224.w,
+                fit: BoxFit.contain,
+              ),
+            ),
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 36.h,
+              child: Center(
+                child: SizedBox(
+                  width: 22.w,
+                  height: 22.w,
+                  child: const CircularProgressIndicator(
+                    color: AppTheme.primaryOrange,
+                    strokeWidth: 2.2,
+                  ),
                 ),
               ),
-              SizedBox(height: 36.h),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

@@ -196,290 +196,355 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppTheme.surfaceLight,
-      body: Container(
-        width: double.infinity,
-        height: double.infinity,
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              Color(0xFFFFEFE4),
-              AppTheme.surfaceLight,
-              AppTheme.surfaceLight,
-            ],
-            stops: [0.0, 0.28, 1.0],
-          ),
-        ),
-        child: SafeArea(
-          child: SingleChildScrollView(
-            padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 20.h),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                SizedBox(height: 16.h),
-                const Center(
-                  child: SampattiLogo(fontSize: 28, showTagline: true),
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 20.h),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SizedBox(height: 18.h),
+              Text(
+                'Welcome To\nSampattibazar',
+                style: TextStyle(
+                  fontFamily: 'Poppins',
+                  fontSize: 30.sp,
+                  fontWeight: FontWeight.w700,
+                  color: AppTheme.navyDark,
+                  height: 1.25,
                 ),
-                SizedBox(height: 36.h),
+              ),
+              SizedBox(height: 8.h),
+              Text(
+                _isEmailLogin
+                    ? 'Sign in or create an account with your email'
+                    : 'Login or sign up with your mobile number',
+                style: TextStyle(
+                  fontFamily: 'Poppins',
+                  fontSize: 13.sp,
+                  color: AppTheme.textSecondary,
+                ),
+              ),
+              SizedBox(height: 28.h),
+
+              if (!_isEmailLogin) ...[
                 Text(
-                  'Welcome To\nSampattibazar',
+                  'Mobile number',
                   style: TextStyle(
                     fontFamily: 'Poppins',
-                    fontSize: 24.sp,
-                    fontWeight: FontWeight.w700,
+                    fontSize: 13.5.sp,
+                    fontWeight: FontWeight.w500,
                     color: AppTheme.navyDark,
-                    height: 1.25,
                   ),
                 ),
                 SizedBox(height: 8.h),
-                Text(
-                  _isEmailLogin
-                      ? 'Sign in with your email and password'
-                      : 'Enter your mobile number to get a 6-digit verification code',
-                  style: TextStyle(
-                    fontFamily: 'Poppins',
-                    fontSize: 13.sp,
-                    color: AppTheme.textSecondary,
-                  ),
-                ),
-                SizedBox(height: 28.h),
-
-                if (!_isEmailLogin) ...[
-                  Text(
-                    'Mobile Number',
-                    style: TextStyle(
-                      fontFamily: 'Poppins',
-                      fontSize: 13.sp,
-                      fontWeight: FontWeight.w600,
-                      color: AppTheme.textPrimary,
+                Container(
+                  height: 48.h,
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(12.w),
+                    border: Border.all(
+                      color: const Color(0xFFEAE4DE),
+                      width: 1,
                     ),
                   ),
-                  SizedBox(height: 8.h),
-                  Container(
-                    height: 54.h,
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(14.w),
-                      border: Border.all(color: AppTheme.borderLight, width: 1.2),
-                    ),
-                    child: Row(
-                      children: [
-                        Container(
-                          padding: EdgeInsets.symmetric(horizontal: 14.w),
-                          decoration: const BoxDecoration(
-                            border: Border(
-                              right: BorderSide(color: AppTheme.borderLight),
-                            ),
-                          ),
-                          child: Row(
-                            children: [
-                              Text(
-                                '🇮🇳 +91',
-                                style: TextStyle(
-                                  fontFamily: 'Poppins',
-                                  fontSize: 14.sp,
-                                  fontWeight: FontWeight.w600,
-                                  color: AppTheme.textPrimary,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        Expanded(
-                          child: TextField(
-                            controller: _phoneController,
-                            keyboardType: TextInputType.phone,
-                            maxLength: 10,
-                            style: TextStyle(
-                              fontFamily: 'Poppins',
-                              fontSize: 15.sp,
-                              fontWeight: FontWeight.w500,
-                              color: AppTheme.textPrimary,
-                              letterSpacing: 0.8,
-                            ),
-                            decoration: InputDecoration(
-                              counterText: '',
-                              hintText: 'Enter 10-digit number',
-                              hintStyle: TextStyle(
-                                fontFamily: 'Poppins',
-                                fontSize: 13.5.sp,
-                                color: AppTheme.textSecondary
-                                    .withValues(alpha: 0.6),
-                                letterSpacing: 0,
-                              ),
-                              border: InputBorder.none,
-                              enabledBorder: InputBorder.none,
-                              focusedBorder: InputBorder.none,
-                              filled: false,
-                              contentPadding:
-                                  EdgeInsets.symmetric(horizontal: 14.w),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  SizedBox(height: 22.h),
-                  SizedBox(
-                    width: double.infinity,
-                    height: 52.h,
-                    child: ElevatedButton(
-                      onPressed: _isLoading ? null : _onGetOtp,
-                      child: _isLoading
-                          ? SizedBox(
-                              width: 20.w,
-                              height: 20.w,
-                              child: const CircularProgressIndicator(
-                                color: Colors.white,
-                                strokeWidth: 2,
-                              ),
-                            )
-                          : const Text('Send OTP'),
-                    ),
-                  ),
-                ] else ...[
-                  Text(
-                    'Email Address',
-                    style: TextStyle(
-                      fontFamily: 'Poppins',
-                      fontSize: 13.sp,
-                      fontWeight: FontWeight.w600,
-                      color: AppTheme.textPrimary,
-                    ),
-                  ),
-                  SizedBox(height: 8.h),
-                  TextField(
-                    controller: _emailController,
-                    keyboardType: TextInputType.emailAddress,
-                    decoration: const InputDecoration(
-                      hintText: 'you@example.com',
-                      prefixIcon: Icon(LucideIcons.mail, size: 18),
-                    ),
-                  ),
-                  SizedBox(height: 16.h),
-                  Text(
-                    'Password',
-                    style: TextStyle(
-                      fontFamily: 'Poppins',
-                      fontSize: 13.sp,
-                      fontWeight: FontWeight.w600,
-                      color: AppTheme.textPrimary,
-                    ),
-                  ),
-                  SizedBox(height: 8.h),
-                  TextField(
-                    controller: _passwordController,
-                    obscureText: true,
-                    decoration: const InputDecoration(
-                      hintText: 'Enter password',
-                      prefixIcon: Icon(LucideIcons.lock, size: 18),
-                    ),
-                  ),
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: TextButton(
-                      onPressed: _isLoading ? null : _onForgotPassword,
-                      child: Text(
-                        'Forgot Password?',
-                        style: TextStyle(
-                          fontFamily: 'Poppins',
-                          fontSize: 12.5.sp,
-                          fontWeight: FontWeight.w600,
-                          color: AppTheme.primaryOrange,
-                        ),
+                  child: Row(
+                    children: [
+                      SizedBox(width: 14.w),
+                      Icon(
+                        LucideIcons.phoneCall,
+                        size: 16.w,
+                        color: AppTheme.textSecondary,
                       ),
-                    ),
-                  ),
-                  SizedBox(height: 8.h),
-                  SizedBox(
-                    width: double.infinity,
-                    height: 52.h,
-                    child: ElevatedButton(
-                      onPressed: _isLoading ? null : _onEmailLogin,
-                      child: _isLoading
-                          ? SizedBox(
-                              width: 20.w,
-                              height: 20.w,
-                              child: const CircularProgressIndicator(
-                                color: Colors.white,
-                                strokeWidth: 2,
-                              ),
-                            )
-                          : const Text('Sign In'),
-                    ),
-                  ),
-                ],
-
-                SizedBox(height: 24.h),
-                Row(
-                  children: [
-                    const Expanded(child: Divider(color: AppTheme.borderLight)),
-                    Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 12.w),
-                      child: Text(
-                        'or continue with',
+                      SizedBox(width: 10.w),
+                      Text(
+                        '+91',
                         style: TextStyle(
                           fontFamily: 'Poppins',
-                          fontSize: 12.sp,
+                          fontSize: 13.5.sp,
+                          fontWeight: FontWeight.w500,
                           color: AppTheme.textSecondary,
                         ),
                       ),
+                      SizedBox(width: 6.w),
+                      Expanded(
+                        child: TextField(
+                          controller: _phoneController,
+                          keyboardType: TextInputType.phone,
+                          maxLength: 10,
+                          style: TextStyle(
+                            fontFamily: 'Poppins',
+                            fontSize: 14.sp,
+                            fontWeight: FontWeight.w500,
+                            color: AppTheme.navyDark,
+                            letterSpacing: 0.5,
+                          ),
+                          decoration: InputDecoration(
+                            counterText: '',
+                            hintText: '***** *****',
+                            hintStyle: TextStyle(
+                              fontFamily: 'Poppins',
+                              fontSize: 13.5.sp,
+                              color: AppTheme.textSecondary
+                                  .withValues(alpha: 0.55),
+                              letterSpacing: 1.0,
+                            ),
+                            border: InputBorder.none,
+                            enabledBorder: InputBorder.none,
+                            focusedBorder: InputBorder.none,
+                            filled: false,
+                            contentPadding: EdgeInsets.zero,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                SizedBox(height: 16.h),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(
+                      margin: EdgeInsets.only(top: 2.h),
+                      width: 18.w,
+                      height: 18.w,
+                      decoration: BoxDecoration(
+                        color: AppTheme.primaryOrange,
+                        borderRadius: BorderRadius.circular(4.w),
+                      ),
+                      child: Icon(
+                        Icons.check,
+                        size: 13.w,
+                        color: Colors.white,
+                      ),
                     ),
-                    const Expanded(child: Divider(color: AppTheme.borderLight)),
+                    SizedBox(width: 10.w),
+                    Expanded(
+                      child: RichText(
+                        text: TextSpan(
+                          style: TextStyle(
+                            fontFamily: 'Poppins',
+                            fontSize: 11.5.sp,
+                            color: AppTheme.navyDark,
+                            height: 1.5,
+                          ),
+                          children: const [
+                            TextSpan(text: 'I agree to the '),
+                            TextSpan(
+                              text: 'Terms of Use',
+                              style: TextStyle(
+                                color: AppTheme.primaryOrange,
+                                decoration: TextDecoration.underline,
+                                decorationColor: AppTheme.primaryOrange,
+                              ),
+                            ),
+                            TextSpan(text: ' and '),
+                            TextSpan(
+                              text: 'Privacy Policy',
+                              style: TextStyle(
+                                color: AppTheme.primaryOrange,
+                                decoration: TextDecoration.underline,
+                                decorationColor: AppTheme.primaryOrange,
+                              ),
+                            ),
+                            TextSpan(
+                              text:
+                                  ', and consent to receive OTP & updates on WhatsApp/SMS.',
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
                   ],
                 ),
-                SizedBox(height: 18.h),
-
+                SizedBox(height: 24.h),
                 SizedBox(
                   width: double.infinity,
-                  height: 48.h,
-                  child: OutlinedButton.icon(
-                    onPressed: _isLoading ? null : _onGoogleSignIn,
-                    icon: Icon(
-                      LucideIcons.globe,
-                      size: 18.w,
-                      color: AppTheme.primaryOrange,
+                  height: 46.h,
+                  child: ElevatedButton(
+                    onPressed: _isLoading ? null : _onGetOtp,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppTheme.primaryOrange,
+                      foregroundColor: Colors.white,
+                      elevation: 0,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(26.w),
+                      ),
                     ),
-                    label: const Text('Continue with Google'),
+                    child: _isLoading
+                        ? SizedBox(
+                            width: 20.w,
+                            height: 20.w,
+                            child: const CircularProgressIndicator(
+                              color: Colors.white,
+                              strokeWidth: 2,
+                            ),
+                          )
+                        : Text(
+                            'Get OTP',
+                            style: TextStyle(
+                              fontFamily: 'Poppins',
+                              fontSize: 14.5.sp,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
                   ),
                 ),
-                SizedBox(height: 12.h),
+              ] else ...[
+                Text(
+                  'Email Address',
+                  style: TextStyle(
+                    fontFamily: 'Poppins',
+                    fontSize: 13.sp,
+                    fontWeight: FontWeight.w500,
+                    color: AppTheme.navyDark,
+                  ),
+                ),
+                SizedBox(height: 8.h),
+                TextField(
+                  controller: _emailController,
+                  keyboardType: TextInputType.emailAddress,
+                  decoration: const InputDecoration(
+                    hintText: 'you@example.com',
+                    prefixIcon: Icon(LucideIcons.mail, size: 18),
+                  ),
+                ),
+                SizedBox(height: 16.h),
+                Text(
+                  'Password',
+                  style: TextStyle(
+                    fontFamily: 'Poppins',
+                    fontSize: 13.sp,
+                    fontWeight: FontWeight.w500,
+                    color: AppTheme.navyDark,
+                  ),
+                ),
+                SizedBox(height: 8.h),
+                TextField(
+                  controller: _passwordController,
+                  obscureText: true,
+                  decoration: const InputDecoration(
+                    hintText: 'Enter password',
+                    prefixIcon: Icon(LucideIcons.lock, size: 18),
+                  ),
+                ),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: TextButton(
+                    onPressed: _isLoading ? null : _onForgotPassword,
+                    child: Text(
+                      'Forgot Password?',
+                      style: TextStyle(
+                        fontFamily: 'Poppins',
+                        fontSize: 12.5.sp,
+                        fontWeight: FontWeight.w600,
+                        color: AppTheme.primaryOrange,
+                      ),
+                    ),
+                  ),
+                ),
+                SizedBox(height: 8.h),
                 SizedBox(
                   width: double.infinity,
-                  height: 48.h,
-                  child: OutlinedButton.icon(
-                    onPressed: _isLoading
-                        ? null
-                        : () => setState(() => _isEmailLogin = !_isEmailLogin),
-                    icon: Icon(
-                      _isEmailLogin ? LucideIcons.smartphone : LucideIcons.mail,
-                      size: 18.w,
-                      color: AppTheme.navyDark,
+                  height: 46.h,
+                  child: ElevatedButton(
+                    onPressed: _isLoading ? null : _onEmailLogin,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppTheme.primaryOrange,
+                      foregroundColor: Colors.white,
+                      elevation: 0,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(26.w),
+                      ),
                     ),
-                    label: Text(
-                      _isEmailLogin
-                          ? 'Continue with Mobile OTP'
-                          : 'Sign in with Email',
-                    ),
-                  ),
-                ),
-
-                SizedBox(height: 32.h),
-                Center(
-                  child: Text(
-                    'By continuing, you agree to our Terms of Service\nand Privacy Policy',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontFamily: 'Poppins',
-                      fontSize: 11.5.sp,
-                      color: AppTheme.textSecondary,
-                      height: 1.5,
-                    ),
+                    child: _isLoading
+                        ? SizedBox(
+                            width: 20.w,
+                            height: 20.w,
+                            child: const CircularProgressIndicator(
+                              color: Colors.white,
+                              strokeWidth: 2,
+                            ),
+                          )
+                        : const Text('Sign In'),
                   ),
                 ),
               ],
-            ),
+
+              SizedBox(height: 18.h),
+              Row(
+                children: [
+                  const Expanded(child: Divider(color: Color(0xFFECE6E0))),
+                  Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 14.w),
+                    child: Text(
+                      'or',
+                      style: TextStyle(
+                        fontFamily: 'Poppins',
+                        fontSize: 12.5.sp,
+                        color: AppTheme.textSecondary,
+                      ),
+                    ),
+                  ),
+                  const Expanded(child: Divider(color: Color(0xFFECE6E0))),
+                ],
+              ),
+              SizedBox(height: 18.h),
+
+              SizedBox(
+                width: double.infinity,
+                height: 46.h,
+                child: OutlinedButton(
+                  onPressed: _isLoading ? null : _onGoogleSignIn,
+                  style: OutlinedButton.styleFrom(
+                    backgroundColor: Colors.white,
+                    foregroundColor: AppTheme.navyDark,
+                    side: const BorderSide(color: Color(0xFFEAE4DE)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(26.w),
+                    ),
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Image.asset(
+                        FigmaAssets.icGoogle,
+                        width: 18.w,
+                        height: 18.w,
+                      ),
+                      SizedBox(width: 10.w),
+                      Text(
+                        'Continue with Google',
+                        style: TextStyle(
+                          fontFamily: 'Poppins',
+                          fontSize: 13.5.sp,
+                          fontWeight: FontWeight.w500,
+                          color: AppTheme.navyDark,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              SizedBox(height: 16.h),
+              Center(
+                child: TextButton(
+                  onPressed: _isLoading
+                      ? null
+                      : () => setState(() => _isEmailLogin = !_isEmailLogin),
+                  child: Text(
+                    _isEmailLogin
+                        ? 'Continue with Mobile OTP'
+                        : 'Sign in with Email',
+                    style: TextStyle(
+                      fontFamily: 'Poppins',
+                      fontSize: 12.5.sp,
+                      fontWeight: FontWeight.w500,
+                      color: AppTheme.textSecondary,
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
       ),

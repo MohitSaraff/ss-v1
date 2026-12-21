@@ -108,6 +108,7 @@ flutter:
   
   assets:
     - assets/images/
+    - assets/images/figma/
     - assets/images/app_logo.png
 
   fonts:

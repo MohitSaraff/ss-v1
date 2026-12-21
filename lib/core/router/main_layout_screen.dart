@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:sampatti_bazar/core/theme/app_theme.dart';
-import 'package:sampatti_bazar/l10n/app_localizations.dart';
 import 'package:sampatti_bazar/core/utils/responsive.dart';
-import 'package:google_nav_bar/google_nav_bar.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:sampatti_bazar/l10n/app_localizations.dart';
 
 class MainLayoutScreen extends ConsumerStatefulWidget {
   const MainLayoutScreen({super.key, required this.navigationShell});
@@ -17,11 +16,18 @@ class MainLayoutScreen extends ConsumerStatefulWidget {
 }
 
 class _MainLayoutScreenState extends ConsumerState<MainLayoutScreen> {
+  void _goBranch(int index) {
+    widget.navigationShell.goBranch(
+      index,
+      initialLocation: index == widget.navigationShell.currentIndex,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final isDark = context.isDarkMode;
-    final inactiveColor = isDark ? Colors.white60 : const Color(0xFF52525B);
+    final selected = widget.navigationShell.currentIndex;
 
     return Scaffold(
       body: widget.navigationShell,
@@ -29,64 +35,135 @@ class _MainLayoutScreenState extends ConsumerState<MainLayoutScreen> {
         decoration: BoxDecoration(
           color: isDark ? AppTheme.cardDark : Colors.white,
           border: Border(
-            top: BorderSide(color: context.borderColor, width: 1),
+            top: BorderSide(
+              color: isDark ? context.borderColor : const Color(0xFFF0EAE4),
+              width: 1,
+            ),
           ),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.04),
-              blurRadius: 14,
+              color: Colors.black.withValues(alpha: 0.05),
+              blurRadius: 16,
               offset: const Offset(0, -4),
             ),
           ],
         ),
         child: SafeArea(
-          child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 10.h),
-            child: GNav(
-              rippleColor: AppTheme.primaryOrange.withValues(alpha: 0.12),
-              hoverColor: AppTheme.primaryOrange.withValues(alpha: 0.06),
-              gap: 7,
-              activeColor: Colors.white,
-              iconSize: 20.sp,
-              padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 10.h),
-              duration: const Duration(milliseconds: 280),
-              tabBackgroundColor: AppTheme.primaryOrange,
-              tabBorderRadius: 24,
-              color: inactiveColor,
-              selectedIndex: widget.navigationShell.currentIndex,
-              textStyle: TextStyle(
-                fontFamily: 'Poppins',
-                fontSize: 12.sp,
-                fontWeight: FontWeight.w600,
-                color: Colors.white,
-              ),
-              onTabChange: (index) {
-                widget.navigationShell.goBranch(
-                  index,
-                  initialLocation: index == widget.navigationShell.currentIndex,
-                );
-              },
-              tabs: [
-                GButton(
-                  icon: LucideIcons.house,
-                  text: l10n.homeLabel,
+          top: false,
+          child: SizedBox(
+            height: 64.h,
+            child: Row(
+              children: [
+                Expanded(
+                  child: _NavTabItem(
+                    icon: LucideIcons.house,
+                    label: l10n.homeLabel,
+                    active: selected == 0,
+                    onTap: () => _goBranch(0),
+                  ),
                 ),
-                const GButton(
-                  icon: LucideIcons.compass,
-                  text: 'Explore',
+                Expanded(
+                  child: _NavTabItem(
+                    icon: LucideIcons.compass,
+                    label: 'Explore',
+                    active: selected == 1,
+                    onTap: () => _goBranch(1),
+                  ),
                 ),
-                GButton(
-                  icon: LucideIcons.layoutGrid,
-                  text: l10n.servicesLabel,
+                // Exact Figma Center Floating Orange '+' Post Button
+                SizedBox(
+                  width: 68.w,
+                  child: Center(
+                    child: GestureDetector(
+                      onTap: () => context.push('/properties/add'),
+                      child: Container(
+                        width: 48.w,
+                        height: 48.w,
+                        decoration: BoxDecoration(
+                          color: AppTheme.primaryOrange,
+                          shape: BoxShape.circle,
+                          boxShadow: [
+                            BoxShadow(
+                              color: AppTheme.primaryOrange
+                                  .withValues(alpha: 0.35),
+                              blurRadius: 12,
+                              offset: const Offset(0, 4),
+                            ),
+                          ],
+                        ),
+                        child: Icon(
+                          LucideIcons.plus,
+                          color: Colors.white,
+                          size: 24.w,
+                        ),
+                      ),
+                    ),
+                  ),
                 ),
-                const GButton(
-                  icon: LucideIcons.user,
-                  text: 'Profile',
+                Expanded(
+                  child: _NavTabItem(
+                    icon: LucideIcons.layoutGrid,
+                    label: l10n.servicesLabel,
+                    active: selected == 2,
+                    onTap: () => _goBranch(2),
+                  ),
+                ),
+                Expanded(
+                  child: _NavTabItem(
+                    icon: LucideIcons.user,
+                    label: 'Profile',
+                    active: selected == 3,
+                    onTap: () => _goBranch(3),
+                  ),
                 ),
               ],
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _NavTabItem extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final bool active;
+  final VoidCallback onTap;
+
+  const _NavTabItem({
+    required this.icon,
+    required this.label,
+    required this.active,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final color = active
+        ? AppTheme.primaryOrange
+        : (context.isDarkMode ? Colors.white60 : const Color(0xFF6B7280));
+
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(icon, size: 21.w, color: color),
+          SizedBox(height: 3.h),
+          Text(
+            label,
+            style: TextStyle(
+              fontFamily: 'Poppins',
+              fontSize: 10.5.sp,
+              fontWeight: active ? FontWeight.w600 : FontWeight.w500,
+              color: color,
+            ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ],
       ),
     );
   }

@@ -3,7 +3,61 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:sampatti_bazar/core/theme/app_theme.dart';
 import 'package:sampatti_bazar/core/utils/responsive.dart';
 
-/// Exact Figma Sampattibazar wordmark logo with house roofline over "bazar"
+/// All exported @3x PNG assets straight from the Sampatti Bazar Figma file.
+class FigmaAssets {
+  static const String _base = 'assets/images/figma';
+
+  static const String splashLogo = '$_base/splash_logo.png';
+  static const String onboardBg1 = '$_base/onboard_bg_1.png';
+  static const String onboardBg2 = '$_base/onboard_bg_2.png';
+  static const String onboardBg3 = '$_base/onboard_bg_3.png';
+  static const String onboardOval1 = '$_base/onboard_oval_1.png';
+  static const String onboardOval2 = '$_base/onboard_oval_2.png';
+  static const String onboardOval3 = '$_base/onboard_oval_3.png';
+
+  static const String headerWaveTall = '$_base/header_wave_tall.png';
+  static const String headerWaveCompact = '$_base/header_wave_compact.png';
+  static const String headerWaveProfile = '$_base/header_wave_profile.png';
+
+  static const String icGoogle = '$_base/ic_google.png';
+  static const String icBuy = '$_base/ic_buy.png';
+  static const String icRent = '$_base/ic_rent.png';
+  static const String icPlots = '$_base/ic_plots.png';
+  static const String icMap = '$_base/ic_map.png';
+  static const String icMapWhite = '$_base/ic_map_white.png';
+  static const String icBellWhite = '$_base/ic_bell_white.png';
+  static const String icFilterSliders = '$_base/ic_filter_sliders.png';
+
+  static const String localityVijayNagar = '$_base/locality_vijay_nagar.png';
+  static const String localityRau = '$_base/locality_rau.png';
+  static const String localityBhawarkua = '$_base/locality_bhawarkua.png';
+  static const String bannerZeroBrokerage = '$_base/banner_zero_brokerage.png';
+
+  static const List<String> propertyFallbacks = [
+    '$_base/prop_fallback_1.png',
+    '$_base/prop_fallback_2.png',
+    '$_base/prop_fallback_3.png',
+    '$_base/prop_fallback_4.png',
+  ];
+
+  static const String icSvcMaterials = '$_base/ic_svc_materials.png';
+  static const String icSvcLoan = '$_base/ic_svc_loan.png';
+  static const String icSvcLegal = '$_base/ic_svc_legal.png';
+  static const String icSvcTransaction = '$_base/ic_svc_transaction.png';
+  static const String icSvcArchitect = '$_base/ic_svc_architect.png';
+  static const String icSvcCivil = '$_base/ic_svc_civil.png';
+  static const String icSvcInterior = '$_base/ic_svc_interior.png';
+  static const String icSvcMovers = '$_base/ic_svc_movers.png';
+  static const String icSvcPlumbing = '$_base/ic_svc_plumbing.png';
+  static const String icSvcElectrical = '$_base/ic_svc_electrical.png';
+  static const String imgServicesTools = '$_base/img_services_tools.png';
+
+  static const String icWhatsapp = '$_base/ic_whatsapp.png';
+  static const String icChatSupport = '$_base/ic_chat_support.png';
+  static const String avatarDefault = '$_base/avatar_default.png';
+}
+
+/// Exact Figma Sampattibazar official logo asset
 class SampattiLogo extends StatelessWidget {
   final double fontSize;
   final bool showTagline;
@@ -16,102 +70,23 @@ class SampattiLogo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Stack(
-          clipBehavior: Clip.none,
-          alignment: Alignment.center,
-          children: [
-            Positioned(
-              right: 2,
-              top: -fontSize * 0.42,
-              child: CustomPaint(
-                size: Size(fontSize * 2.5, fontSize * 0.55),
-                painter: _RooflinePainter(),
-              ),
-            ),
-            RichText(
-              text: TextSpan(
-                style: TextStyle(
-                  fontFamily: 'Poppins',
-                  fontSize: fontSize.sp,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: -0.6,
-                  height: 1.1,
-                ),
-                children: const [
-                  TextSpan(
-                    text: 'Sampatti',
-                    style: TextStyle(color: AppTheme.navyDark),
-                  ),
-                  TextSpan(
-                    text: 'bazar',
-                    style: TextStyle(color: AppTheme.primaryOrange),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-        if (showTagline) ...[
-          SizedBox(height: 6.h),
-          Text(
-            'Zero Brokerage. 100% Trust.',
-            style: TextStyle(
-              fontFamily: 'Poppins',
-              fontSize: (fontSize * 0.34).sp,
-              fontWeight: FontWeight.w500,
-              color: AppTheme.textSecondary,
-              letterSpacing: 0.2,
-            ),
-          ),
-        ],
-      ],
+    final width = (fontSize * 7.4).w;
+    return Image.asset(
+      FigmaAssets.splashLogo,
+      width: width,
+      fit: BoxFit.contain,
     );
   }
 }
 
-class _RooflinePainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = AppTheme.primaryOrange
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.6
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round;
-
-    final path = Path()
-      ..moveTo(0, size.height)
-      ..lineTo(size.width * 0.52, 2)
-      ..lineTo(size.width, size.height);
-    canvas.drawPath(path, paint);
-
-    // Small chimney accent
-    final chimney = Paint()
-      ..color = AppTheme.primaryOrange
-      ..style = PaintingStyle.fill;
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(
-        Rect.fromLTWH(size.width * 0.72, size.height * 0.16, 4.5, size.height * 0.34),
-        const Radius.circular(1.5),
-      ),
-      chimney,
-    );
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
-}
-
-/// Signature soft warm peach wave header used across Figma screens
+/// Signature Figma warm peach wavy header used across all inner screens
 class FigmaWarmHeader extends StatelessWidget {
   final String title;
   final VoidCallback? onBack;
   final Widget? trailing;
   final Widget? bottom;
   final bool showBack;
+  final bool tall;
 
   const FigmaWarmHeader({
     super.key,
@@ -120,76 +95,101 @@ class FigmaWarmHeader extends StatelessWidget {
     this.trailing,
     this.bottom,
     this.showBack = true,
+    this.tall = false,
   });
 
   @override
   Widget build(BuildContext context) {
     final isDark = context.isDarkMode;
-    return Container(
-      width: double.infinity,
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: isDark
-              ? [AppTheme.cardDark, AppTheme.surfaceDark]
-              : [const Color(0xFFFFEFE4), AppTheme.surfaceLight],
-        ),
-      ),
-      child: SafeArea(
-        bottom: false,
-        child: Padding(
-          padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 12.h),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  if (showBack) ...[
-                    GestureDetector(
-                      onTap: onBack ?? () => Navigator.of(context).maybePop(),
-                      child: Container(
-                        width: 36.w,
-                        height: 36.w,
-                        alignment: Alignment.center,
-                        child: Icon(
-                          LucideIcons.chevronLeft,
-                          size: 22.w,
-                          color: context.primaryTextColor,
-                        ),
-                      ),
-                    ),
-                    SizedBox(width: 4.w),
-                  ],
-                  Expanded(
-                    child: Text(
-                      title,
-                      style: TextStyle(
-                        fontFamily: 'Poppins',
-                        fontSize: 18.sp,
-                        fontWeight: FontWeight.w600,
-                        color: context.primaryTextColor,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                  ?trailing,
-                ],
-              ),
-              if (bottom != null) ...[
-                SizedBox(height: 12.h),
-                bottom!,
-              ],
-            ],
+    return ClipRRect(
+      borderRadius: BorderRadius.vertical(bottom: Radius.circular(22.w)),
+      child: Container(
+        width: double.infinity,
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: isDark
+                ? [AppTheme.cardDark, AppTheme.surfaceDark]
+                : [const Color(0xFFFFFAF7), const Color(0xFFFFEFE3)],
           ),
+        ),
+        child: Stack(
+          children: [
+            if (!isDark)
+              Positioned.fill(
+                child: Image.asset(
+                  tall
+                      ? FigmaAssets.headerWaveTall
+                      : FigmaAssets.headerWaveCompact,
+                  fit: BoxFit.cover,
+                  alignment: Alignment.bottomCenter,
+                ),
+              ),
+            SafeArea(
+              bottom: false,
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(16.w, 10.h, 16.w, 14.h),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        if (showBack) ...[
+                          GestureDetector(
+                            onTap: onBack ?? () => Navigator.of(context).maybePop(),
+                            child: Container(
+                              width: 30.w,
+                              height: 30.w,
+                              decoration: BoxDecoration(
+                                color: isDark
+                                    ? Colors.white.withValues(alpha: 0.1)
+                                    : const Color(0xFFFEECE0),
+                                shape: BoxShape.circle,
+                              ),
+                              alignment: Alignment.center,
+                              child: Icon(
+                                LucideIcons.chevronLeft,
+                                size: 18.w,
+                                color: context.primaryTextColor,
+                              ),
+                            ),
+                          ),
+                          SizedBox(width: 10.w),
+                        ],
+                        Expanded(
+                          child: Text(
+                            title,
+                            style: TextStyle(
+                              fontFamily: 'Poppins',
+                              fontSize: showBack ? 16.sp : 22.sp,
+                              fontWeight:
+                                  showBack ? FontWeight.w600 : FontWeight.w700,
+                              color: context.primaryTextColor,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        ?trailing,
+                      ],
+                    ),
+                    if (bottom != null) ...[
+                      SizedBox(height: 14.h),
+                      bottom!,
+                    ],
+                  ],
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );
   }
 }
 
-/// Circular orange notification bell button from Figma Home / Explore / Services
+/// Circular orange notification bell button using exact Figma asset
 class FigmaNotificationBell extends StatelessWidget {
   final VoidCallback onTap;
   final bool hasUnread;
@@ -205,38 +205,61 @@ class FigmaNotificationBell extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        width: 40.w,
-        height: 40.w,
+        width: 44.w,
+        height: 44.w,
         decoration: const BoxDecoration(
           color: AppTheme.primaryOrange,
           shape: BoxShape.circle,
         ),
-        child: Stack(
-          alignment: Alignment.center,
-          children: [
-            Icon(LucideIcons.bell, color: Colors.white, size: 20.w),
-            if (hasUnread)
-              Positioned(
-                top: 9.w,
-                right: 10.w,
-                child: Container(
-                  width: 7.w,
-                  height: 7.w,
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFFACC15),
-                    shape: BoxShape.circle,
-                    border: Border.all(color: AppTheme.primaryOrange, width: 1.2),
-                  ),
-                ),
-              ),
-          ],
+        alignment: Alignment.center,
+        child: Image.asset(
+          FigmaAssets.icBellWhite,
+          width: 18.w,
+          height: 20.w,
+          fit: BoxFit.contain,
         ),
       ),
     );
   }
 }
 
-/// Pill search bar with optional orange filter button matching Figma
+/// Circular orange map button from Figma Explore & Services headers
+class FigmaMapCircleButton extends StatelessWidget {
+  final VoidCallback onTap;
+  final bool isMapActive;
+
+  const FigmaMapCircleButton({
+    super.key,
+    required this.onTap,
+    this.isMapActive = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        width: 44.w,
+        height: 44.w,
+        decoration: BoxDecoration(
+          color: isMapActive ? AppTheme.navyDark : AppTheme.primaryOrange,
+          shape: BoxShape.circle,
+        ),
+        alignment: Alignment.center,
+        child: isMapActive
+            ? Icon(LucideIcons.layoutGrid, color: Colors.white, size: 18.w)
+            : Image.asset(
+                FigmaAssets.icMapWhite,
+                width: 19.w,
+                height: 19.w,
+                fit: BoxFit.contain,
+              ),
+      ),
+    );
+  }
+}
+
+/// Pill search bar with soft circular filter sliders icon matching Figma
 class FigmaSearchBar extends StatelessWidget {
   final String hint;
   final TextEditingController? controller;
@@ -257,17 +280,20 @@ class FigmaSearchBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = context.isDarkMode;
     return Container(
-      height: 48.h,
+      height: 46.h,
       decoration: BoxDecoration(
-        color: context.isDarkMode ? AppTheme.cardDark : Colors.white,
+        color: isDark ? AppTheme.cardDark : Colors.white,
         borderRadius: BorderRadius.circular(28.w),
-        border: Border.all(color: context.borderColor),
+        border: Border.all(
+          color: isDark ? context.borderColor : const Color(0xFFF0EAE4),
+        ),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.03),
             blurRadius: 10,
-            offset: const Offset(0, 3),
+            offset: const Offset(0, 2),
           ),
         ],
       ),
@@ -277,7 +303,7 @@ class FigmaSearchBar extends StatelessWidget {
           Icon(
             LucideIcons.search,
             size: 18.w,
-            color: context.secondaryTextColor,
+            color: isDark ? context.secondaryTextColor : AppTheme.navyDark,
           ),
           SizedBox(width: 10.w),
           Expanded(
@@ -288,15 +314,15 @@ class FigmaSearchBar extends StatelessWidget {
               onChanged: onChanged,
               style: TextStyle(
                 fontFamily: 'Poppins',
-                fontSize: 13.sp,
+                fontSize: 12.5.sp,
                 color: context.primaryTextColor,
               ),
               decoration: InputDecoration(
                 hintText: hint,
                 hintStyle: TextStyle(
                   fontFamily: 'Poppins',
-                  fontSize: 13.sp,
-                  color: context.secondaryTextColor.withValues(alpha: 0.75),
+                  fontSize: 12.5.sp,
+                  color: context.secondaryTextColor.withValues(alpha: 0.7),
                 ),
                 border: InputBorder.none,
                 enabledBorder: InputBorder.none,
@@ -315,13 +341,17 @@ class FigmaSearchBar extends StatelessWidget {
                 width: 34.w,
                 height: 34.w,
                 decoration: BoxDecoration(
-                  color: AppTheme.softPeach,
+                  color: isDark
+                      ? Colors.white.withValues(alpha: 0.08)
+                      : const Color(0xFFF3F4F6),
                   shape: BoxShape.circle,
                 ),
-                child: Icon(
-                  LucideIcons.slidersHorizontal,
-                  size: 16.w,
-                  color: AppTheme.primaryOrange,
+                alignment: Alignment.center,
+                child: Image.asset(
+                  FigmaAssets.icFilterSliders,
+                  width: 16.w,
+                  height: 16.w,
+                  color: isDark ? Colors.white70 : null,
                 ),
               ),
             ),
@@ -333,31 +363,31 @@ class FigmaSearchBar extends StatelessWidget {
   }
 }
 
-/// Soft peach circular chevron button used in Profile / Services / Help lists
+/// Soft peach circular chevron button used in Profile / Help / Settings lists
 class FigmaChevronCircle extends StatelessWidget {
   const FigmaChevronCircle({super.key});
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 28.w,
-      height: 28.w,
+      width: 26.w,
+      height: 26.w,
       decoration: BoxDecoration(
         color: context.isDarkMode
             ? AppTheme.primaryOrange.withValues(alpha: 0.16)
-            : AppTheme.softPeach,
+            : const Color(0xFFFEECE0),
         shape: BoxShape.circle,
       ),
       child: Icon(
         LucideIcons.chevronRight,
-        size: 15.w,
-        color: AppTheme.primaryOrange,
+        size: 14.w,
+        color: context.isDarkMode ? AppTheme.primaryOrange : AppTheme.navyDark,
       ),
     );
   }
 }
 
-/// Exact Figma Property Card used in Home ("Near by You") and Explore 2-col grid
+/// Exact Figma Property Card (inset rounded photo, green Verified pill, heart, price, location, BHK/area)
 class FigmaPropertyCard extends StatelessWidget {
   final String imageUrl;
   final String priceLabel;
@@ -369,6 +399,7 @@ class FigmaPropertyCard extends StatelessWidget {
   final VoidCallback onTap;
   final VoidCallback? onSaveTap;
   final double? width;
+  final int fallbackIndex;
 
   const FigmaPropertyCard({
     super.key,
@@ -382,96 +413,112 @@ class FigmaPropertyCard extends StatelessWidget {
     required this.onTap,
     this.onSaveTap,
     this.width,
+    this.fallbackIndex = 0,
   });
 
   @override
   Widget build(BuildContext context) {
+    final fallbackAsset = FigmaAssets.propertyFallbacks[
+        fallbackIndex % FigmaAssets.propertyFallbacks.length];
     return GestureDetector(
       onTap: onTap,
       child: Container(
         width: width,
         decoration: BoxDecoration(
           color: context.cardColor,
-          borderRadius: BorderRadius.circular(16.w),
-          border: Border.all(color: context.borderColor),
+          borderRadius: BorderRadius.circular(14.w),
+          border: Border.all(
+            color: context.isDarkMode
+                ? context.borderColor
+                : const Color(0xFFF2ECE6),
+          ),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.03),
-              blurRadius: 10,
-              offset: const Offset(0, 3),
+              color: Colors.black.withValues(alpha: 0.025),
+              blurRadius: 8,
+              offset: const Offset(0, 2),
             ),
           ],
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Image + Badges
-            ClipRRect(
-              borderRadius: BorderRadius.vertical(top: Radius.circular(15.w)),
-              child: Stack(
-                children: [
-                  AspectRatio(
-                    aspectRatio: 1.45,
-                    child: imageUrl.isNotEmpty
-                        ? Image.network(
-                            imageUrl,
-                            fit: BoxFit.cover,
-                            errorBuilder: (_, _, _) => _placeholderImage(),
-                          )
-                        : _placeholderImage(),
-                  ),
-                  if (isVerified)
+            // Inset rounded image matching Figma exactly
+            Padding(
+              padding: EdgeInsets.fromLTRB(8.w, 8.w, 8.w, 0),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(10.w),
+                child: Stack(
+                  children: [
+                    AspectRatio(
+                      aspectRatio: 1.42,
+                      child: imageUrl.isNotEmpty
+                          ? Image.network(
+                              imageUrl,
+                              fit: BoxFit.cover,
+                              errorBuilder: (_, _, _) => Image.asset(
+                                fallbackAsset,
+                                fit: BoxFit.cover,
+                              ),
+                            )
+                          : Image.asset(
+                              fallbackAsset,
+                              fit: BoxFit.cover,
+                            ),
+                    ),
+                    if (isVerified)
+                      Positioned(
+                        top: 6.w,
+                        left: 6.w,
+                        child: Container(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 8.w,
+                            vertical: 2.5.h,
+                          ),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFE8F8EE),
+                            borderRadius: BorderRadius.circular(20.w),
+                          ),
+                          child: Text(
+                            'Verified',
+                            style: TextStyle(
+                              fontFamily: 'Poppins',
+                              fontSize: 9.sp,
+                              fontWeight: FontWeight.w500,
+                              color: AppTheme.verifiedGreen,
+                            ),
+                          ),
+                        ),
+                      ),
                     Positioned(
-                      top: 8.w,
-                      left: 8.w,
-                      child: Container(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: 8.w,
-                          vertical: 3.h,
-                        ),
-                        decoration: BoxDecoration(
-                          color: AppTheme.verifiedGreenBg.withValues(alpha: 0.95),
-                          borderRadius: BorderRadius.circular(20.w),
-                        ),
-                        child: Text(
-                          'Verified',
-                          style: TextStyle(
-                            fontFamily: 'Poppins',
-                            fontSize: 9.5.sp,
-                            fontWeight: FontWeight.w600,
-                            color: AppTheme.verifiedGreen,
+                      top: 6.w,
+                      right: 6.w,
+                      child: GestureDetector(
+                        onTap: onSaveTap,
+                        child: Container(
+                          width: 24.w,
+                          height: 24.w,
+                          decoration: const BoxDecoration(
+                            color: Colors.white,
+                            shape: BoxShape.circle,
+                          ),
+                          child: Icon(
+                            isSaved ? Icons.favorite : Icons.favorite_border,
+                            size: 13.w,
+                            color: isSaved
+                                ? AppTheme.primaryOrange
+                                : AppTheme.navyDark,
                           ),
                         ),
                       ),
                     ),
-                  Positioned(
-                    top: 8.w,
-                    right: 8.w,
-                    child: GestureDetector(
-                      onTap: onSaveTap,
-                      child: Container(
-                        width: 28.w,
-                        height: 28.w,
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.92),
-                          shape: BoxShape.circle,
-                        ),
-                        child: Icon(
-                          isSaved ? Icons.favorite : Icons.favorite_border,
-                          size: 15.w,
-                          color: isSaved
-                              ? AppTheme.primaryOrange
-                              : AppTheme.textSecondary,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
             // Details
             Padding(
-              padding: EdgeInsets.all(10.w),
+              padding: EdgeInsets.fromLTRB(10.w, 8.h, 10.w, 10.h),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -479,20 +526,20 @@ class FigmaPropertyCard extends StatelessWidget {
                     priceLabel,
                     style: TextStyle(
                       fontFamily: 'Poppins',
-                      fontSize: 15.sp,
+                      fontSize: 14.sp,
                       fontWeight: FontWeight.w700,
                       color: context.primaryTextColor,
                     ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
-                  SizedBox(height: 3.h),
+                  SizedBox(height: 2.h),
                   Row(
                     children: [
                       Icon(
                         LucideIcons.mapPin,
-                        size: 11.w,
-                        color: AppTheme.primaryOrange,
+                        size: 10.5.w,
+                        color: context.secondaryTextColor,
                       ),
                       SizedBox(width: 3.w),
                       Expanded(
@@ -500,7 +547,7 @@ class FigmaPropertyCard extends StatelessWidget {
                           location,
                           style: TextStyle(
                             fontFamily: 'Poppins',
-                            fontSize: 10.5.sp,
+                            fontSize: 10.sp,
                             color: context.secondaryTextColor,
                           ),
                           maxLines: 1,
@@ -510,8 +557,13 @@ class FigmaPropertyCard extends StatelessWidget {
                     ],
                   ),
                   SizedBox(height: 8.h),
-                  Divider(height: 1, color: context.borderColor),
-                  SizedBox(height: 7.h),
+                  Divider(
+                    height: 1,
+                    color: context.isDarkMode
+                        ? context.borderColor
+                        : const Color(0xFFF3EFEA),
+                  ),
+                  SizedBox(height: 6.h),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
@@ -519,16 +571,17 @@ class FigmaPropertyCard extends StatelessWidget {
                         bhkLabel,
                         style: TextStyle(
                           fontFamily: 'Poppins',
-                          fontSize: 10.5.sp,
-                          fontWeight: FontWeight.w600,
-                          color: context.primaryTextColor,
+                          fontSize: 10.sp,
+                          fontWeight: FontWeight.w500,
+                          color: context.secondaryTextColor,
                         ),
                       ),
                       Text(
                         areaLabel,
                         style: TextStyle(
                           fontFamily: 'Poppins',
-                          fontSize: 10.5.sp,
+                          fontSize: 10.sp,
+                          fontWeight: FontWeight.w500,
                           color: context.secondaryTextColor,
                         ),
                       ),
@@ -542,21 +595,9 @@ class FigmaPropertyCard extends StatelessWidget {
       ),
     );
   }
-
-  Widget _placeholderImage() {
-    return Container(
-      color: AppTheme.softPeach,
-      alignment: Alignment.center,
-      child: Icon(
-        LucideIcons.house,
-        color: AppTheme.primaryOrange.withValues(alpha: 0.5),
-        size: 30.w,
-      ),
-    );
-  }
 }
 
-/// Exact Figma Green-Check Success Modal (Visit request sent, Booking confirmed, etc.)
+/// Exact Figma Green-Check Success Modal
 Future<void> showFigmaSuccessDialog(
   BuildContext context, {
   required String title,
@@ -655,28 +696,33 @@ Future<void> showFigmaConfirmDialog(
   required String subtitle,
   required String confirmText,
   required VoidCallback onConfirm,
-  Color iconColor = const Color(0xFFEF4444),
+  Color? iconColor,
+  Color? confirmColor,
 }) {
+  final tint = iconColor ?? const Color(0xFFDC2626);
+  final btnColor = confirmColor ?? AppTheme.primaryOrange;
   return showDialog(
     context: context,
+    barrierDismissible: true,
     builder: (ctx) => Dialog(
       backgroundColor: ctx.cardColor,
+      insetPadding: EdgeInsets.symmetric(horizontal: 18.w),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(24.w),
+        borderRadius: BorderRadius.circular(20.w),
       ),
       child: Padding(
-        padding: EdgeInsets.all(24.w),
+        padding: EdgeInsets.fromLTRB(20.w, 26.h, 20.w, 22.h),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(
-              width: 52.w,
-              height: 52.w,
+              width: 58.w,
+              height: 58.w,
               decoration: BoxDecoration(
-                color: iconColor.withValues(alpha: 0.1),
+                color: tint.withValues(alpha: 0.08),
                 shape: BoxShape.circle,
               ),
-              child: Icon(icon, color: iconColor, size: 24.w),
+              child: Icon(icon, color: tint, size: 26.w),
             ),
             SizedBox(height: 14.h),
             Text(
@@ -684,7 +730,7 @@ Future<void> showFigmaConfirmDialog(
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontFamily: 'Poppins',
-                fontSize: 18.sp,
+                fontSize: 21.sp,
                 fontWeight: FontWeight.w700,
                 color: ctx.primaryTextColor,
               ),
@@ -695,27 +741,67 @@ Future<void> showFigmaConfirmDialog(
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontFamily: 'Poppins',
-                fontSize: 12.5.sp,
+                fontSize: 12.sp,
                 color: ctx.secondaryTextColor,
+                height: 1.45,
               ),
             ),
-            SizedBox(height: 20.h),
+            SizedBox(height: 22.h),
             Row(
               children: [
                 Expanded(
-                  child: OutlinedButton(
-                    onPressed: () => Navigator.of(ctx).pop(),
-                    child: const Text('Cancel'),
+                  child: SizedBox(
+                    height: 44.h,
+                    child: OutlinedButton(
+                      onPressed: () => Navigator.of(ctx).pop(),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: ctx.primaryTextColor,
+                        side: BorderSide(
+                          color: ctx.isDarkMode
+                              ? ctx.borderColor
+                              : const Color(0xFFEAEAEA),
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(24.w),
+                        ),
+                      ),
+                      child: Text(
+                        'Cancel',
+                        style: TextStyle(
+                          fontFamily: 'Poppins',
+                          fontSize: 13.5.sp,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ),
                   ),
                 ),
                 SizedBox(width: 12.w),
                 Expanded(
-                  child: ElevatedButton(
-                    onPressed: () {
-                      Navigator.of(ctx).pop();
-                      onConfirm();
-                    },
-                    child: Text(confirmText),
+                  child: SizedBox(
+                    height: 44.h,
+                    child: ElevatedButton(
+                      onPressed: () {
+                        Navigator.of(ctx).pop();
+                        onConfirm();
+                      },
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: btnColor,
+                        foregroundColor: Colors.white,
+                        elevation: 0,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(24.w),
+                        ),
+                      ),
+                      child: Text(
+                        confirmText,
+                        style: TextStyle(
+                          fontFamily: 'Poppins',
+                          fontSize: 13.5.sp,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
                   ),
                 ),
               ],

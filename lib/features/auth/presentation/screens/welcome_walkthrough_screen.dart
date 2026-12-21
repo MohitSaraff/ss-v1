@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:sampatti_bazar/core/theme/app_theme.dart';
 import 'package:sampatti_bazar/core/utils/responsive.dart';
 import 'package:sampatti_bazar/shared/widgets/figma_components.dart';
@@ -15,55 +14,34 @@ class WelcomeWalkthroughScreen extends StatefulWidget {
 
 class _WelcomeWalkthroughScreenState extends State<WelcomeWalkthroughScreen> {
   final PageController _pageController = PageController();
-  int _currentPage = 0;
+  int _currentIndex = 0;
 
   static const _slides = [
-    _WalkthroughSlideData(
-      badge: '0% BROKERAGE',
-      title: 'Zero Brokerage.\nDirect Owners.',
+    _WalkthroughSlide(
+      bgAsset: FigmaAssets.onboardBg1,
+      ovalAsset: FigmaAssets.onboardOval1,
+      title: 'Buy Your Dream Home\nWithout Brokerage',
       subtitle:
-          'Buy, sell, or rent verified properties directly with owners — no middlemen, no hidden commission.',
-      icon: LucideIcons.house,
-      secondaryIcons: [
-        (LucideIcons.badgeCheck, 'Verified'),
-        (LucideIcons.indianRupee, '0% Fee'),
-        (LucideIcons.shieldCheck, 'Direct'),
-      ],
+          'Connect directly with property owners. No hidden charges. Complete transparency.',
     ),
-    _WalkthroughSlideData(
-      badge: '100% VERIFIED',
-      title: 'Every Property\nChecked & Verified',
+    _WalkthroughSlide(
+      bgAsset: FigmaAssets.onboardBg2,
+      ovalAsset: FigmaAssets.onboardOval2,
+      title: 'Every Property,\nMore Confidence',
       subtitle:
-          'Explore RERA-registered apartments, independent villas, and plots with transparent legal documents.',
-      icon: LucideIcons.shieldCheck,
-      secondaryIcons: [
-        (LucideIcons.fileCheck, 'Title Check'),
-        (LucideIcons.mapPin, 'Site Visit'),
-        (LucideIcons.sparkles, 'Best Value'),
-      ],
+          'Explore verified and RERA-aware properties with complete documentation for your peace of mind.',
     ),
-    _WalkthroughSlideData(
-      badge: 'ALL-IN-ONE ECOSYSTEM',
-      title: 'Loans, Legal, Movers\n& Materials in One App',
+    _WalkthroughSlide(
+      bgAsset: FigmaAssets.onboardBg3,
+      ovalAsset: FigmaAssets.onboardOval3,
+      title: 'We’re With You\nAll The Way',
       subtitle:
-          'Book architects, packers & movers, home loans, legal valuation, and construction materials effortlessly.',
-      icon: LucideIcons.layoutGrid,
-      secondaryIcons: [
-        (LucideIcons.landmark, 'Home Loan'),
-        (LucideIcons.scale, 'Legal'),
-        (LucideIcons.truck, 'Movers'),
-      ],
+          'Get expert guidance, site visit support and dedicated customer service throughout your property journey.',
     ),
   ];
 
-  @override
-  void dispose() {
-    _pageController.dispose();
-    super.dispose();
-  }
-
   void _onNext() {
-    if (_currentPage < _slides.length - 1) {
+    if (_currentIndex < _slides.length - 1) {
       _pageController.nextPage(
         duration: const Duration(milliseconds: 300),
         curve: Curves.easeOutCubic,
@@ -74,262 +52,188 @@ class _WelcomeWalkthroughScreenState extends State<WelcomeWalkthroughScreen> {
   }
 
   @override
+  void dispose() {
+    _pageController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppTheme.surfaceLight,
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              Color(0xFFFFEFE4),
-              AppTheme.surfaceLight,
-              AppTheme.surfaceLight,
-            ],
-            stops: [0.0, 0.35, 1.0],
-          ),
-        ),
-        child: SafeArea(
-          child: Column(
+      body: PageView.builder(
+        controller: _pageController,
+        itemCount: _slides.length,
+        onPageChanged: (idx) => setState(() => _currentIndex = idx),
+        itemBuilder: (context, index) {
+          final slide = _slides[index];
+          return Stack(
             children: [
-              // Top bar: Logo + Skip
-              Padding(
-                padding: EdgeInsets.fromLTRB(20.w, 12.h, 20.w, 8.h),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    const SampattiLogo(fontSize: 20, showTagline: false),
-                    TextButton(
-                      onPressed: () => context.go('/login'),
-                      child: Text(
-                        'Skip',
+              // Exact Figma full-bleed faded hero background
+              Positioned.fill(
+                child: Image.asset(
+                  slide.bgAsset,
+                  fit: BoxFit.cover,
+                  alignment: Alignment.topCenter,
+                ),
+              ),
+              // Smooth fade into warm #FFFAF7 bottom half
+              Positioned.fill(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        Colors.transparent,
+                        AppTheme.surfaceLight.withValues(alpha: 0.85),
+                        AppTheme.surfaceLight,
+                        AppTheme.surfaceLight,
+                      ],
+                      stops: const [0.0, 0.42, 0.50, 1.0],
+                    ),
+                  ),
+                ),
+              ),
+              SafeArea(
+                child: Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 20.w),
+                  child: Column(
+                    children: [
+                      SizedBox(height: 68.h),
+                      // Exact Figma oval hero image with crisp thin white border
+                      Image.asset(
+                        slide.ovalAsset,
+                        width: 228.w,
+                        height: 318.h,
+                        fit: BoxFit.contain,
+                      ),
+                      SizedBox(height: 20.h),
+                      // Exact Figma pill + dot page indicators
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: List.generate(_slides.length, (i) {
+                          final active = i == _currentIndex;
+                          return AnimatedContainer(
+                            duration: const Duration(milliseconds: 220),
+                            margin: EdgeInsets.symmetric(horizontal: 3.w),
+                            width: active ? 16.w : 6.w,
+                            height: 6.w,
+                            decoration: BoxDecoration(
+                              color: active
+                                  ? AppTheme.primaryOrange
+                                  : const Color(0xFFD1D5DB),
+                              borderRadius: BorderRadius.circular(10.w),
+                            ),
+                          );
+                        }),
+                      ),
+                      const Spacer(),
+                      // Title
+                      Text(
+                        slide.title,
+                        textAlign: TextAlign.center,
                         style: TextStyle(
                           fontFamily: 'Poppins',
-                          fontSize: 13.5.sp,
-                          fontWeight: FontWeight.w600,
-                          color: AppTheme.primaryOrange,
+                          fontSize: 24.sp,
+                          fontWeight: FontWeight.w700,
+                          color: AppTheme.navyDark,
+                          height: 1.28,
                         ),
                       ),
-                    ),
-                  ],
-                ),
-              ),
-
-              // Slides
-              Expanded(
-                child: PageView.builder(
-                  controller: _pageController,
-                  itemCount: _slides.length,
-                  onPageChanged: (idx) => setState(() => _currentPage = idx),
-                  itemBuilder: (context, index) {
-                    final slide = _slides[index];
-                    return Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 24.w),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          // Illustration Card
-                          Container(
-                            width: double.infinity,
-                            padding: EdgeInsets.all(28.w),
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(28.w),
-                              border: Border.all(color: AppTheme.borderLight),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: AppTheme.primaryOrange
-                                      .withValues(alpha: 0.08),
-                                  blurRadius: 24,
-                                  offset: const Offset(0, 10),
-                                ),
-                              ],
-                            ),
-                            child: Column(
-                              children: [
-                                Container(
-                                  padding: EdgeInsets.symmetric(
-                                    horizontal: 14.w,
-                                    vertical: 5.h,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: AppTheme.softPeach,
-                                    borderRadius: BorderRadius.circular(20.w),
-                                  ),
-                                  child: Text(
-                                    slide.badge,
-                                    style: TextStyle(
-                                      fontFamily: 'Poppins',
-                                      fontSize: 10.5.sp,
-                                      fontWeight: FontWeight.w700,
-                                      color: AppTheme.primaryOrange,
-                                      letterSpacing: 0.8,
-                                    ),
-                                  ),
-                                ),
-                                SizedBox(height: 22.h),
-                                Container(
-                                  width: 96.w,
-                                  height: 96.w,
-                                  decoration: BoxDecoration(
-                                    gradient: const LinearGradient(
-                                      begin: Alignment.topLeft,
-                                      end: Alignment.bottomRight,
-                                      colors: [
-                                        AppTheme.primaryOrange,
-                                        AppTheme.primaryOrangeLight,
-                                      ],
-                                    ),
-                                    shape: BoxShape.circle,
-                                    boxShadow: [
-                                      BoxShadow(
-                                        color: AppTheme.primaryOrange
-                                            .withValues(alpha: 0.3),
-                                        blurRadius: 20,
-                                        offset: const Offset(0, 8),
-                                      ),
-                                    ],
-                                  ),
-                                  child: Icon(
-                                    slide.icon,
-                                    color: Colors.white,
-                                    size: 44.w,
-                                  ),
-                                ),
-                                SizedBox(height: 24.h),
-                                Row(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceEvenly,
-                                  children: slide.secondaryIcons.map((item) {
-                                    return Container(
-                                      padding: EdgeInsets.symmetric(
-                                        horizontal: 10.w,
-                                        vertical: 8.h,
-                                      ),
-                                      decoration: BoxDecoration(
-                                        color: AppTheme.surfaceLight,
-                                        borderRadius:
-                                            BorderRadius.circular(14.w),
-                                        border: Border.all(
-                                          color: AppTheme.borderLight,
-                                        ),
-                                      ),
-                                      child: Row(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          Icon(
-                                            item.$1,
-                                            size: 13.w,
-                                            color: AppTheme.primaryOrange,
-                                          ),
-                                          SizedBox(width: 5.w),
-                                          Text(
-                                            item.$2,
-                                            style: TextStyle(
-                                              fontFamily: 'Poppins',
-                                              fontSize: 10.5.sp,
-                                              fontWeight: FontWeight.w600,
-                                              color: AppTheme.navyDark,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    );
-                                  }).toList(),
-                                ),
-                              ],
-                            ),
-                          ),
-                          SizedBox(height: 32.h),
-                          Text(
-                            slide.title,
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              fontFamily: 'Poppins',
-                              fontSize: 24.sp,
-                              fontWeight: FontWeight.w700,
-                              color: AppTheme.navyDark,
-                              height: 1.25,
-                            ),
-                          ),
-                          SizedBox(height: 12.h),
-                          Text(
-                            slide.subtitle,
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              fontFamily: 'Poppins',
-                              fontSize: 13.5.sp,
-                              color: AppTheme.textSecondary,
-                              height: 1.5,
-                            ),
-                          ),
-                        ],
-                      ),
-                    );
-                  },
-                ),
-              ),
-
-              // Dots + CTA
-              Padding(
-                padding: EdgeInsets.fromLTRB(24.w, 8.h, 24.w, 28.h),
-                child: Column(
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: List.generate(_slides.length, (i) {
-                        final active = i == _currentPage;
-                        return AnimatedContainer(
-                          duration: const Duration(milliseconds: 250),
-                          margin: EdgeInsets.symmetric(horizontal: 4.w),
-                          width: active ? 26.w : 8.w,
-                          height: 8.w,
-                          decoration: BoxDecoration(
-                            color: active
-                                ? AppTheme.primaryOrange
-                                : AppTheme.primaryOrange.withValues(alpha: 0.25),
-                            borderRadius: BorderRadius.circular(10.w),
-                          ),
-                        );
-                      }),
-                    ),
-                    SizedBox(height: 24.h),
-                    SizedBox(
-                      width: double.infinity,
-                      height: 52.h,
-                      child: ElevatedButton(
-                        onPressed: _onNext,
+                      SizedBox(height: 12.h),
+                      // Subtitle
+                      Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 8.w),
                         child: Text(
-                          _currentPage == _slides.length - 1
-                              ? 'Get Started'
-                              : 'Next',
+                          slide.subtitle,
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontFamily: 'Poppins',
+                            fontSize: 12.5.sp,
+                            fontWeight: FontWeight.w400,
+                            color: AppTheme.textSecondary,
+                            height: 1.5,
+                          ),
                         ),
                       ),
-                    ),
-                  ],
+                      const Spacer(),
+                      // Bottom bar: orange Skip left + ringed circular orange arrow button right
+                      Padding(
+                        padding: EdgeInsets.only(bottom: 18.h),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            TextButton(
+                              onPressed: () => context.go('/login'),
+                              style: TextButton.styleFrom(
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: 4.w,
+                                  vertical: 8.h,
+                                ),
+                              ),
+                              child: Text(
+                                'Skip',
+                                style: TextStyle(
+                                  fontFamily: 'Poppins',
+                                  fontSize: 14.sp,
+                                  fontWeight: FontWeight.w500,
+                                  color: AppTheme.primaryOrange,
+                                ),
+                              ),
+                            ),
+                            GestureDetector(
+                              onTap: _onNext,
+                              child: Container(
+                                width: 48.w,
+                                height: 48.w,
+                                padding: EdgeInsets.all(2.5.w),
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  border: Border.all(
+                                    color: AppTheme.primaryOrange,
+                                    width: 1.2,
+                                  ),
+                                ),
+                                child: Container(
+                                  decoration: const BoxDecoration(
+                                    color: AppTheme.primaryOrange,
+                                    shape: BoxShape.circle,
+                                  ),
+                                  alignment: Alignment.center,
+                                  child: Icon(
+                                    Icons.arrow_forward,
+                                    color: Colors.white,
+                                    size: 20.w,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ],
-          ),
-        ),
+          );
+        },
       ),
     );
   }
 }
 
-class _WalkthroughSlideData {
-  final String badge;
+class _WalkthroughSlide {
+  final String bgAsset;
+  final String ovalAsset;
   final String title;
   final String subtitle;
-  final IconData icon;
-  final List<(IconData, String)> secondaryIcons;
 
-  const _WalkthroughSlideData({
-    required this.badge,
+  const _WalkthroughSlide({
+    required this.bgAsset,
+    required this.ovalAsset,
     required this.title,
     required this.subtitle,
-    required this.icon,
-    required this.secondaryIcons,
   });
 }
