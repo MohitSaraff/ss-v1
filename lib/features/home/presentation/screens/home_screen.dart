@@ -396,7 +396,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                       ? '${p.bedrooms} BHK'
                                       : p.propertyType,
                           areaLabel: '${p.areaSqFt.toInt()} sq.ft.',
-                          isVerified: p.isVerified || p.isZeroBrokerage,
+                          isVerified: p.isVerified,
                           isSaved: isSaved,
                           onTap: () =>
                               context.push('/properties/detail/${p.id}'),
