@@ -75,6 +75,19 @@ void main() {
     expect((await buyerRepo.getCachedUser())!.uid, 'buyer');
   });
 
+  test('toggling masking leaves other profile fields untouched', () async {
+    final repo = repoAs('owner');
+    await repo.saveUser(_user());
+    await repo.updatePreApprovalStatus('owner', true, 5000000, 780);
+
+    await repo.setMaskPhone('owner', '+919999999999', false);
+
+    final seen = await repoAs('buyer').getUser('owner');
+    expect(seen!.callablePhone, '+919999999999');
+    expect(seen.isPreApproved, isTrue);
+    expect(seen.cibilScore, 780);
+  });
+
   test('profiles without the flag default to masked', () {
     final map = _user().toMap()..remove('maskPhone');
     expect(UserModel.fromMap(map).maskPhone, isTrue);

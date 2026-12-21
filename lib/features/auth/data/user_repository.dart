@@ -91,6 +91,23 @@ class UserRepository {
     }
   }
 
+  /// Changes only the phone-privacy fields, leaving the rest of the profile
+  /// as stored. [phoneNumber] is the owner's real number.
+  Future<void> setMaskPhone(String uid, String phoneNumber, bool maskPhone) async {
+    final batch = _firestore.batch();
+    if (maskPhone) {
+      batch.set(_privateContact(uid), {'phoneNumber': phoneNumber});
+    } else {
+      batch.delete(_privateContact(uid));
+    }
+    batch.set(
+      _firestore.collection('users').doc(uid),
+      {'maskPhone': maskPhone, 'phoneNumber': maskPhone ? '' : phoneNumber},
+      SetOptions(merge: true),
+    );
+    await batch.commit();
+  }
+
   Future<UserModel?> getUser(String uid) async {
     debugPrint('🔍 [UserRepository] Fetching profile for UID: $uid');
     try {

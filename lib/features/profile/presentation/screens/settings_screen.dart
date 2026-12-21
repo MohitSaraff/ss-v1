@@ -33,7 +33,7 @@ class _AppSettingsScreenState extends ConsumerState<AppSettingsScreen> {
     try {
       await ref
           .read(userRepositoryProvider)
-          .saveUser(user.copyWith(maskPhone: value));
+          .setMaskPhone(user.uid, user.phoneNumber, value);
       ref.invalidate(currentUserDataProvider);
     } catch (_) {
       if (!mounted) return;
