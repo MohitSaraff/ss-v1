@@ -251,6 +251,7 @@ class ProfileScreen extends ConsumerWidget {
                               'Are you sure you want to log out of your Sampattibazar account?',
                           confirmText: 'Log Out',
                           onConfirm: () async {
+                            await ref.read(userRepositoryProvider).clearCache();
                             await ref.read(authRepositoryProvider).signOut();
                             if (context.mounted) context.go('/login');
                           },

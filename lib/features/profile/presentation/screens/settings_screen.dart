@@ -1,3 +1,4 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -7,6 +8,7 @@ import 'package:sampatti_bazar/core/providers/theme_provider.dart';
 import 'package:sampatti_bazar/core/theme/app_theme.dart';
 import 'package:sampatti_bazar/core/utils/responsive.dart';
 import 'package:sampatti_bazar/features/auth/data/auth_repository.dart';
+import 'package:sampatti_bazar/features/auth/data/user_repository.dart';
 import 'package:sampatti_bazar/l10n/app_localizations.dart';
 import 'package:sampatti_bazar/shared/widgets/figma_components.dart';
 
@@ -133,6 +135,7 @@ class _AppSettingsScreenState extends ConsumerState<AppSettingsScreen> {
                             'You can sign back in anytime using your mobile number.',
                         confirmText: 'Log Out',
                         onConfirm: () async {
+                          await ref.read(userRepositoryProvider).clearCache();
                           await ref.read(authRepositoryProvider).signOut();
                           if (context.mounted) context.go('/login');
                         },
