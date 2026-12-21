@@ -388,9 +388,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           fallbackIndex: idx,
                           priceLabel: CurrencyUtils.formatPrice(p.price),
                           location: '${p.areaName ?? p.location}, ${p.city}',
-                          bhkLabel: p.bedrooms > 0
-                              ? '${p.bedrooms} BHK'
-                              : p.propertyType,
+                          bhkLabel: p.title.toLowerCase().contains('1 rk')
+                              ? '1 RK'
+                              : p.title.toLowerCase().contains('4+ bhk')
+                                  ? '4+ BHK'
+                                  : p.bedrooms > 0
+                                      ? '${p.bedrooms} BHK'
+                                      : p.propertyType,
                           areaLabel: '${p.areaSqFt.toInt()} sq.ft.',
                           isVerified: p.isVerified || p.isZeroBrokerage,
                           isSaved: isSaved,

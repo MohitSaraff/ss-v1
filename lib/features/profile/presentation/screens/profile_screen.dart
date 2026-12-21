@@ -17,6 +17,13 @@ class ProfileScreen extends ConsumerWidget {
     final isDark = context.isDarkMode;
     final userAsync = ref.watch(currentUserDataProvider);
     final user = userAsync.value;
+    final propertiesAsync = ref.watch(propertiesStreamProvider);
+    final myListingsCount = user != null
+        ? (propertiesAsync.value
+                ?.where((p) => p.ownerId == user.uid)
+                .length ??
+            0)
+        : 0;
     final savedAsync = user != null
         ? ref.watch(savedPropertiesProvider(user.uid))
         : const AsyncValue.data([]);
@@ -264,7 +271,7 @@ class ProfileScreen extends ConsumerWidget {
                   children: [
                     Expanded(
                       child: _StatCard(
-                        count: '2',
+                        count: '$myListingsCount',
                         label: 'Listings',
                         onTap: () => context.push('/properties/my'),
                       ),
@@ -272,7 +279,7 @@ class ProfileScreen extends ConsumerWidget {
                     SizedBox(width: 10.w),
                     Expanded(
                       child: _StatCard(
-                        count: '5',
+                        count: '0',
                         label: 'Enquiries',
                         onTap: () => context.push('/chats'),
                       ),

@@ -327,7 +327,7 @@ class _PropertyFeedScreenState extends ConsumerState<PropertyFeedScreen> {
                           ),
                         ),
                         Text(
-                          '₹${tempRange.start.toInt()} L – ₹${tempRange.end.toInt()} L',
+                          '₹${tempRange.start.toInt()} L – ${tempRange.end >= 500 ? '₹5 Cr+' : '₹${tempRange.end.toInt()} L'}',
                           style: TextStyle(
                             fontFamily: 'Poppins',
                             fontSize: 12.sp,
@@ -345,7 +345,9 @@ class _PropertyFeedScreenState extends ConsumerState<PropertyFeedScreen> {
                       inactiveColor: const Color(0xFFEAE4DE),
                       labels: RangeLabels(
                         '₹${tempRange.start.toInt()} L',
-                        '₹${tempRange.end.toInt()} L',
+                        tempRange.end >= 500
+                            ? '₹5 Cr+'
+                            : '₹${tempRange.end.toInt()} L',
                       ),
                       onChanged: (v) => setSheetState(() => tempRange = v),
                     ),
@@ -746,9 +748,17 @@ class _PropertyFeedScreenState extends ConsumerState<PropertyFeedScreen> {
                                       CurrencyUtils.formatPrice(p.price),
                                   location:
                                       '${p.areaName ?? p.location}, ${p.city}',
-                                  bhkLabel: p.bedrooms > 0
-                                      ? '${p.bedrooms} BHK'
-                                      : p.propertyType,
+                                  bhkLabel: p.title
+                                          .toLowerCase()
+                                          .contains('1 rk')
+                                      ? '1 RK'
+                                      : p.title
+                                              .toLowerCase()
+                                              .contains('4+ bhk')
+                                          ? '4+ BHK'
+                                          : p.bedrooms > 0
+                                              ? '${p.bedrooms} BHK'
+                                              : p.propertyType,
                                   areaLabel: '${p.areaSqFt.toInt()} sq.ft.',
                                   isVerified:
                                       p.isVerified || p.isZeroBrokerage,
