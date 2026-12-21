@@ -79,7 +79,7 @@ class _ServicesHubScreenState extends State<ServicesHubScreen> {
       title: 'Plumbing Services',
       subtitle: 'Leak repairs, bathroom fittings & pipeline work',
       icon: LucideIcons.droplets,
-      route: '/services/other?category=Plumbing%20services',
+      route: '/services/other?category=Plumbing%20fitting%20%26%20service',
     ),
     _ServiceItem(
       title: 'Electrical Services',
