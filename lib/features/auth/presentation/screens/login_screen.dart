@@ -99,9 +99,26 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     }
     setState(() => _isLoading = true);
     try {
-      await ref
-          .read(authRepositoryProvider)
-          .signInWithEmailAndPassword(email, password);
+      final authRepo = ref.read(authRepositoryProvider);
+      try {
+        await authRepo.signInWithEmailAndPassword(email, password);
+      } on FirebaseAuthException catch (e) {
+        if (e.code == 'user-not-found' ||
+            e.code == 'invalid-credential' ||
+            e.code == 'invalid-email') {
+          try {
+            await authRepo.createUserWithEmailAndPassword(email, password);
+          } on FirebaseAuthException catch (regErr) {
+            if (regErr.code == 'email-already-in-use') {
+              throw Exception('Incorrect password for this email.');
+            } else {
+              throw Exception(regErr.message ?? 'Registration failed.');
+            }
+          }
+        } else {
+          rethrow;
+        }
+      }
       if (!mounted) return;
       final user = ref.read(authRepositoryProvider).currentUser;
       if (user != null) {
@@ -120,6 +137,33 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       );
     } finally {
       if (mounted) setState(() => _isLoading = false);
+    }
+  }
+
+  void _onForgotPassword() async {
+    final email = _emailController.text.trim();
+    if (email.isEmpty || !email.contains('@')) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Enter your email address above to reset password'),
+        ),
+      );
+      return;
+    }
+    try {
+      await ref.read(authRepositoryProvider).sendPasswordResetEmail(email);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Password reset link sent to your email'),
+          backgroundColor: AppTheme.verifiedGreen,
+        ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Could not send reset email: $e')),
+      );
     }
   }
 
@@ -332,7 +376,22 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       prefixIcon: Icon(LucideIcons.lock, size: 18),
                     ),
                   ),
-                  SizedBox(height: 22.h),
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: TextButton(
+                      onPressed: _isLoading ? null : _onForgotPassword,
+                      child: Text(
+                        'Forgot Password?',
+                        style: TextStyle(
+                          fontFamily: 'Poppins',
+                          fontSize: 12.5.sp,
+                          fontWeight: FontWeight.w600,
+                          color: AppTheme.primaryOrange,
+                        ),
+                      ),
+                    ),
+                  ),
+                  SizedBox(height: 8.h),
                   SizedBox(
                     width: double.infinity,
                     height: 52.h,
