@@ -157,8 +157,26 @@ class _AppSettingsScreenState extends ConsumerState<AppSettingsScreen> {
                             'This will permanently remove your saved properties and account data.',
                         confirmText: 'Delete',
                         onConfirm: () async {
-                          await ref.read(authRepositoryProvider).signOut();
-                          if (context.mounted) context.go('/login');
+                          final currentUser = FirebaseAuth.instance.currentUser;
+                          if (currentUser == null) return;
+                          try {
+                            await currentUser.delete();
+                            await ref.read(userRepositoryProvider).clearCache();
+                            if (context.mounted) context.go('/login');
+                          } on FirebaseAuthException catch (e) {
+                            if (!context.mounted) return;
+                            final msg = e.code == 'requires-recent-login'
+                                ? 'Please sign in again before deleting your account.'
+                                : (e.message ?? 'Could not delete account.');
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(content: Text(msg)),
+                            );
+                          } catch (e) {
+                            if (!context.mounted) return;
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(content: Text('Could not delete account: $e')),
+                            );
+                          }
                         },
                       ),
                     ),
