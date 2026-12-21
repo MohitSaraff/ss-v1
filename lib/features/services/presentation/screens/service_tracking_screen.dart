@@ -24,6 +24,27 @@ class ServiceTrackingScreen extends ConsumerWidget {
     if (user == null) {
       return Scaffold(
         backgroundColor: context.scaffoldColor,
+        appBar: AppBar(
+          backgroundColor: context.scaffoldColor,
+          elevation: 0,
+          leading: IconButton(
+            icon: Icon(
+              LucideIcons.chevronLeft,
+              color: context.primaryTextColor,
+            ),
+            onPressed: () =>
+                context.canPop() ? context.pop() : context.go('/home'),
+          ),
+          title: Text(
+            l10n.trackingHub,
+            style: TextStyle(
+              fontWeight: FontWeight.w700,
+              color: context.primaryTextColor,
+              fontSize: 18.sp,
+              fontFamily: 'Poppins',
+            ),
+          ),
+        ),
         body: Center(
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -55,7 +76,14 @@ class ServiceTrackingScreen extends ConsumerWidget {
         appBar: AppBar(
           backgroundColor: context.scaffoldColor,
           elevation: 0,
-          automaticallyImplyLeading: false,
+          leading: IconButton(
+            icon: Icon(
+              LucideIcons.chevronLeft,
+              color: context.primaryTextColor,
+            ),
+            onPressed: () =>
+                context.canPop() ? context.pop() : context.go('/home'),
+          ),
           centerTitle: false,
           title: Text(
             l10n.trackingHub,

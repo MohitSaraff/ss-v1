@@ -6,6 +6,7 @@ import 'package:sampatti_bazar/features/splash/presentation/screens/splash_scree
 import 'package:sampatti_bazar/features/auth/presentation/screens/login_screen.dart';
 import 'package:sampatti_bazar/features/auth/presentation/screens/otp_screen.dart';
 import 'package:sampatti_bazar/features/auth/presentation/screens/onboarding_screen.dart';
+import 'package:sampatti_bazar/features/auth/presentation/screens/welcome_walkthrough_screen.dart';
 import 'package:sampatti_bazar/features/chatbot/presentation/screens/chatbot_screen.dart';
 import 'package:sampatti_bazar/features/home/presentation/screens/home_screen.dart';
 import 'package:sampatti_bazar/features/properties/presentation/screens/add_property_screen.dart';
@@ -60,6 +61,10 @@ final goRouter = GoRouter(
       builder: (context, state) => const SplashScreen(),
     ),
     GoRoute(
+      path: '/welcome',
+      builder: (context, state) => const WelcomeWalkthroughScreen(),
+    ),
+    GoRoute(
       path: '/onboarding',
       builder: (context, state) => const OnboardingScreen(),
     ),
@@ -101,6 +106,14 @@ final goRouter = GoRouter(
         StatefulShellBranch(
           routes: [
             GoRoute(
+              path: '/explore',
+              builder: (context, state) => const PropertyFeedScreen(),
+            ),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
               path: '/services',
               builder: (context, state) => const ServicesHubScreen(),
             ),
@@ -109,42 +122,34 @@ final goRouter = GoRouter(
         StatefulShellBranch(
           routes: [
             GoRoute(
-              path: '/services/tracking',
-              builder: (context, state) => const ServiceTrackingScreen(),
-            ),
-          ],
-        ),
-        StatefulShellBranch(
-          routes: [
-            GoRoute(
-              path: '/chats',
-              builder: (context, state) => const ChatListScreen(),
+              path: '/profile',
+              builder: (context, state) => const ProfileScreen(),
+              routes: [
+                GoRoute(
+                  path: 'edit',
+                  builder: (context, state) => const EditProfileScreen(),
+                ),
+                GoRoute(
+                  path: 'documents',
+                  builder: (context, state) => const DocumentsScreen(),
+                ),
+                GoRoute(
+                  path: 'settings',
+                  builder: (context, state) => const AppSettingsScreen(),
+                ),
+                GoRoute(
+                  path: 'support',
+                  builder: (context, state) => const HelpSupportScreen(),
+                ),
+              ],
             ),
           ],
         ),
       ],
     ),
     GoRoute(
-      path: '/profile',
-      builder: (context, state) => const ProfileScreen(),
-      routes: [
-        GoRoute(
-          path: 'edit',
-          builder: (context, state) => const EditProfileScreen(),
-        ),
-        GoRoute(
-          path: 'documents',
-          builder: (context, state) => const DocumentsScreen(),
-        ),
-        GoRoute(
-          path: 'settings',
-          builder: (context, state) => const AppSettingsScreen(),
-        ),
-        GoRoute(
-          path: 'support',
-          builder: (context, state) => const HelpSupportScreen(),
-        ),
-      ],
+      path: '/chats',
+      builder: (context, state) => const ChatListScreen(),
     ),
     GoRoute(
       path: '/properties',
