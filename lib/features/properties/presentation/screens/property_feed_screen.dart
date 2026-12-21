@@ -70,24 +70,58 @@ class _PropertyFeedScreenState extends ConsumerState<PropertyFeedScreen> {
         if (!matches) return false;
       }
 
-      if (_selectedPropertyType != null &&
-          !p.propertyType
-              .toLowerCase()
-              .contains(_selectedPropertyType!.toLowerCase())) {
-        return false;
+      if (_selectedPropertyType != null) {
+        final tokens = _selectedPropertyType!
+            .toLowerCase()
+            .split('/')
+            .map((t) => t.trim())
+            .where((t) => t.isNotEmpty)
+            .toList();
+        final matchesType = tokens.any((t) => pt.contains(t));
+        if (!matchesType) return false;
       }
 
       if (_selectedBhk != null) {
-        final bhkNum = int.tryParse(_selectedBhk!.replaceAll(RegExp(r'\D'), ''));
-        if (bhkNum != null && p.bedrooms != bhkNum) return false;
+        final titleLower = p.title.toLowerCase();
+        if (_selectedBhk == '1 RK') {
+          final isRk = titleLower.contains('1 rk') ||
+              pt.contains('rk') ||
+              (p.bedrooms == 0 && titleLower.contains('studio'));
+          if (!isRk) return false;
+        } else if (_selectedBhk == '5+ BHK') {
+          final is5Plus = p.bedrooms >= 5 ||
+              titleLower.contains('5+ bhk') ||
+              titleLower.contains('4+ bhk');
+          if (!is5Plus) return false;
+        } else if (_selectedBhk == '4 BHK') {
+          final is4 = p.bedrooms == 4 ||
+              titleLower.contains('4 bhk') ||
+              titleLower.contains('4+ bhk');
+          if (!is4) return false;
+        } else {
+          final bhkNum =
+              int.tryParse(_selectedBhk!.replaceAll(RegExp(r'\D'), ''));
+          if (bhkNum != null &&
+              (p.bedrooms != bhkNum || titleLower.contains('1 rk'))) {
+            return false;
+          }
+        }
       }
 
       final priceLakhs = p.price / 100000.0;
-      if (priceLakhs < _priceRange.start || priceLakhs > _priceRange.end) {
+      if (priceLakhs < _priceRange.start ||
+          (_priceRange.end < 500 && priceLakhs > _priceRange.end)) {
         return false;
       }
 
       if (_verifiedOnly && !(p.isVerified || p.isZeroBrokerage)) return false;
+      if (_reraOnly) {
+        final hasRera = p.isVerified ||
+            p.title.toLowerCase().contains('rera') ||
+            p.description.toLowerCase().contains('rera') ||
+            p.amenities.any((a) => a.toLowerCase().contains('rera'));
+        if (!hasRera) return false;
+      }
       if (_withPhotosOnly && p.imageUrls.isEmpty) return false;
       return true;
     }).toList();
@@ -122,13 +156,14 @@ class _PropertyFeedScreenState extends ConsumerState<PropertyFeedScreen> {
     String tempSort = _selectedSort;
     showModalBottomSheet(
       context: context,
+      isScrollControlled: true,
       backgroundColor: context.cardColor,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24.w)),
       ),
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setSheetState) => SafeArea(
-          child: Padding(
+          child: SingleChildScrollView(
             padding: EdgeInsets.fromLTRB(18.w, 12.h, 18.w, 18.h),
             child: Column(
               mainAxisSize: MainAxisSize.min,
