@@ -266,7 +266,7 @@ class ProfileScreen extends ConsumerWidget {
                       child: _StatCard(
                         count: '2',
                         label: 'Listings',
-                        onTap: () => context.push('/properties/add'),
+                        onTap: () => context.push('/properties/my'),
                       ),
                     ),
                     SizedBox(width: 10.w),
@@ -295,7 +295,7 @@ class ProfileScreen extends ConsumerWidget {
                   icon: LucideIcons.house,
                   title: 'My Properties',
                   subtitle: 'Manage & post listings',
-                  onTap: () => context.push('/properties/add'),
+                  onTap: () => context.push('/properties/my'),
                 ),
                 _ProfileMenuItem(
                   icon: LucideIcons.messageSquare,
