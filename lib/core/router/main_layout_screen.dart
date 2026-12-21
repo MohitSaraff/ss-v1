@@ -75,7 +75,7 @@ class _MainLayoutScreenState extends ConsumerState<MainLayoutScreen> {
                   width: 68.w,
                   child: Center(
                     child: GestureDetector(
-                      onTap: () => context.push('/properties/add'),
+                      onTap: () => context.push('/add-property'),
                       child: Container(
                         width: 48.w,
                         height: 48.w,

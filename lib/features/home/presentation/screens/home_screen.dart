@@ -474,7 +474,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
                 // Subtle Post Property CTA card
                 GestureDetector(
-                  onTap: () => context.push('/properties/add'),
+                  onTap: () => context.push('/add-property'),
                   child: Container(
                     padding: EdgeInsets.all(16.w),
                     decoration: BoxDecoration(

@@ -269,7 +269,7 @@ class _AppSettingsScreenState extends ConsumerState<AppSettingsScreen> {
                   isDark,
                   LucideIcons.building2,
                   'Switch to Seller Mode',
-                  () => context.push('/properties/add'),
+                  () => context.push('/add-property'),
                 ),
               ],
             ),
