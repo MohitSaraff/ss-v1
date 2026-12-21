@@ -66,6 +66,10 @@ test('users cannot rate themselves; others can add one rating', async () => {
   await assertFails(updateDoc(doc(db('owner'), 'users/owner'), { trustScore: 5, ratingCount: 2 }));
   await assertSucceeds(updateDoc(doc(db('buyer'), 'users/owner'), { trustScore: 4.5, ratingCount: 2 }));
   await assertFails(updateDoc(doc(db('buyer'), 'users/owner'), { trustScore: 5, ratingCount: 50 }));
+  // New profiles store ratingCount: null.
+  await env.withSecurityRulesDisabled((ctx) =>
+    setDoc(doc(ctx.firestore(), 'users/fresh'), { uid: 'fresh', trustScore: null, ratingCount: null, totalDeals: null }));
+  await assertSucceeds(updateDoc(doc(db('buyer'), 'users/fresh'), { trustScore: 5, ratingCount: 1, totalDeals: 1 }));
 });
 
 test('only the owner edits a listing and nobody self-verifies', async () => {
@@ -114,6 +118,9 @@ test('bookings are limited to their two parties', async () => {
   await assertFails(getDoc(doc(db('lawyer'), 'bookings/b1')));
   await assertSucceeds(updateDoc(doc(db('owner'), 'bookings/b1'), { status: 'confirmed' }));
   await assertFails(updateDoc(doc(db('owner'), 'bookings/b1'), { buyerId: 'lawyer' }));
+  await assertFails(updateDoc(doc(db('buyer'), 'bookings/b1'), { status: 'confirmed' }));
+  await assertSucceeds(updateDoc(doc(db('buyer'), 'bookings/b1'), { status: 'cancelled' }));
+  await assertFails(setDoc(doc(db('buyer'), 'bookings/b2'), { buyerId: 'buyer', ownerId: 'owner', status: 'confirmed' }));
 });
 
 test('service requests: requester and providers only', async () => {

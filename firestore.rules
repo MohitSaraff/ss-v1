@@ -24,6 +24,11 @@ service cloud.firestore {
              in ['consumerBuyer', 'Consumer / Buyer', 'उपभोक्ता / खरीदार', '']);
     }
 
+    // Profiles created by the app store an explicit null until first rated.
+    function currentRatingCount() {
+      return resource.data.get('ratingCount', 0) == null ? 0 : resource.data.get('ratingCount', 0);
+    }
+
     function changedKeys() {
       return request.resource.data.diff(resource.data).affectedKeys();
     }
@@ -39,7 +44,7 @@ service cloud.firestore {
         (isUser(uid) && !changedKeys().hasAny(['trustScore', 'ratingCount', 'totalDeals', 'uid']))
         || (signedIn() && request.auth.uid != uid
             && changedKeys().hasOnly(['trustScore', 'ratingCount', 'totalDeals'])
-            && request.resource.data.ratingCount == resource.data.get('ratingCount', 0) + 1
+            && request.resource.data.ratingCount == currentRatingCount() + 1
             && request.resource.data.trustScore >= 0
             && request.resource.data.trustScore <= 5);
 
@@ -95,10 +100,15 @@ service cloud.firestore {
     match /bookings/{bookingId} {
       allow read: if signedIn()
         && (resource.data.buyerId == request.auth.uid || resource.data.ownerId == request.auth.uid);
-      allow create: if signedIn() && request.resource.data.buyerId == request.auth.uid;
+      allow create: if signedIn()
+        && request.resource.data.buyerId == request.auth.uid
+        && request.resource.data.get('status', 'pending') == 'pending';
+      // The owner decides; the buyer may only cancel.
       allow update: if signedIn()
-        && (resource.data.buyerId == request.auth.uid || resource.data.ownerId == request.auth.uid)
-        && changedKeys().hasOnly(['status']);
+        && changedKeys().hasOnly(['status'])
+        && (resource.data.ownerId == request.auth.uid
+            || (resource.data.buyerId == request.auth.uid
+                && request.resource.data.status == 'cancelled'));
       allow delete: if signedIn() && resource.data.buyerId == request.auth.uid;
     }
 
