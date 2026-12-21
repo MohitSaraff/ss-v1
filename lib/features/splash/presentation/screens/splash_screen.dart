@@ -48,7 +48,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
         }
       } catch (e) {
         if (!mounted) return;
-        context.go('/onboarding');
+        context.go('/login');
       }
     }
   }
