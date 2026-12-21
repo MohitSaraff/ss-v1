@@ -1,3 +1,4 @@
+import 'package:sampatti_bazar/core/router/auth_guard.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -122,6 +123,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         }
       }
       if (!mounted) return;
+      if (ref.read(authRepositoryProvider).needsEmailVerification) {
+        context.go(verifyEmailRoute);
+        return;
+      }
       final user = ref.read(authRepositoryProvider).currentUser;
       if (user != null) {
         final profile = await ref.read(userRepositoryProvider).getUser(user.uid);

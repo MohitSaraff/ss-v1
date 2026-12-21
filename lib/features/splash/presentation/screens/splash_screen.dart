@@ -1,3 +1,4 @@
+import 'package:sampatti_bazar/core/router/auth_guard.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -23,6 +24,12 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
   }
 
   Future<void> _checkAuth() async {
+    // Rules reject unverified password accounts, so skip the profile read.
+    if (ref.read(authRepositoryProvider).needsEmailVerification) {
+      if (mounted) context.go(verifyEmailRoute);
+      return;
+    }
+
     final cachedUser = await ref.read(userRepositoryProvider).getCachedUser();
 
     if (cachedUser != null) {

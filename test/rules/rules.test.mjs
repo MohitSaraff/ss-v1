@@ -145,6 +145,15 @@ test('providers need admin approval', async () => {
   await assertFails(updateDoc(doc(db('lawyer'), 'users/lawyer'), { role: 'loanExpert' }));
 });
 
+test('unverified password accounts are treated as signed out', async () => {
+  const as = (verified) => env.authenticatedContext('buyer', {
+    email: 'b@example.com', email_verified: verified, firebase: { sign_in_provider: 'password' },
+  }).firestore();
+  await assertFails(getDoc(doc(as(false), 'properties/p1')));
+  await assertFails(setDoc(doc(as(false), 'service_requests/s9'), { userId: 'buyer' }));
+  await assertSucceeds(getDoc(doc(as(true), 'properties/p1')));
+});
+
 test('tenant agreements need a verified sign-in email', async () => {
   const as = (uid, token) => env.authenticatedContext(uid, token).firestore();
   await assertSucceeds(getDoc(doc(as('tenant', { email: 't@example.com', email_verified: true }), 'service_requests/a1')));
